@@ -39,7 +39,14 @@ if (optional_param('section', '', PARAM_TEXT) == 'themesettingstablez') {
         $PAGE->requires->css('/theme/stablez/style/admin-themesetting.css');
         $PAGE->requires->js_call_amd('theme_stablez/admin-themesetting', 'init', [
             'stablez',
-            ['number_fields' => ['hero_banner_slider_number', 'footer_menu_number', 'banner_cta_count']]
+            [
+                'number_fields' => [
+                    'hero_banner_slider_number',
+                    'footer_menu_number',
+                    'banner_cta_count',
+                    'footer_menu_second_number',
+                ],
+            ]
         ]);
     }
 }
