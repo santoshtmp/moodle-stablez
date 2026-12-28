@@ -30,8 +30,9 @@
     }
 }}
 <header id="page-header" class="stablez-header  d-print-none ">
-    <div class="container content-stablez-header">
-        <div class="d-flex flex-wrap p-0">
+
+   <div class="d-flex flex-wrap px-3">
+     <div class="breadcrumb-wrap container">
             {{#hasnavbar}}
             <div id="page-navbar">
                 {{{navbar}}}
@@ -43,11 +44,15 @@
             <div id="course-header">
                 {{{courseheader}}}
             </div>
-        </div>
+         </div>
+     </div>
+
+    <div class="content-stablez-header px-3">
+     <div class="container">
         <div class="d-flex align-items-center main-heading">
             {{^welcomemessage}}
                 {{#contextheader}}
-                    <div class="me-auto">
+                    <div class="main-heading-wrapper">
                         {{{contextheader}}}
                     </div>
                 {{/contextheader}}
@@ -58,12 +63,95 @@
                     <div class="header-action ms-2">{{{.}}}</div>
                 {{/headeractions}}
             </div>
+            {{#headerextras}}
+                <div class="header-extra ms-2">{{{.}}}</div>
+            {{/headerextras}}
         </div>
 
+        {{! Content inside page layout course }}
+        {{#pagelayout_course}}
+
+            {{! Custom content at full header for course page }}
+            {{#course_formatted_summary}}
+                <div class="course-summary">
+                    {{{course_formatted_summary}}}
+                </div>
+            {{/course_formatted_summary}}
+
+            {{#course_customfields}}
+                <div class="course-custom-fields">
+                    {{#total_topics.value}}
+                        <div class="custom-field custom-field--total_topics">
+                        {{{total_topics.value}}} {{#str}} topics, theme_stablez {{/str}}
+                        </div>
+                    {{/total_topics.value}}
+                    
+                    {{#total_lessons.value}}
+                        <div class="custom-field custom-field--total_lessons">
+                        {{{total_lessons.value}}} {{#str}} lessons, theme_stablez {{/str}}
+                        </div>
+                    {{/total_lessons.value}}
+
+                    {{#total_test.value}}
+                        <div class="custom-field custom-field--total_test">
+                        {{{total_test.value}}} {{#str}} shorttests, theme_stablez {{/str}}
+                        </div>
+                    {{/total_test.value}}
+
+                    {{#duration.value}}
+                        <div class="custom-field custom-field--duration">
+                        {{{duration.value}}}
+                        </div>
+                    {{/duration.value}}
+
+                    {{#skill_level.value}}
+                        <div class="custom-field custom-field--skill_level">
+                        {{{skill_level.value}}}
+                        </div>
+                    {{/skill_level.value}}
+                </div>
+            {{/course_customfields}}
+
+            <div class="user-course-progress-wrap">
+            {{#is_enrolled}}
+            <div class="user-course-progress">
+                <p class="progress-percentage"> {{course_percentage}}% {{#str}} complete, theme_stablez {{/str}} </p>
+                <div class="progress">
+                    <div class="progress-bar bar" data-progress="{{course_percentage}}" aria-valuemin="0"
+                        aria-valuemax="100" style="width: {{course_percentage}}%;">
+                    </div>
+                </div>
+            </div>
+            {{/is_enrolled}}
+            
+            <div class="block-stablez-btn-wrapper">
+            {{! Course resume button }}
+            {{> block_stablezblocks/resume_course_btn }}
+
+            {{! Course enrol button }}
+            {{> block_stablezblocks/enrol_btn }}
+
+                <!--
+                <div 
+                    class="block-stablez-view-grades-btn view-grades-btn-wrapper">
+                    <div class="view-grades-now">
+                        <a class="btn btn-secondary btn-view-grades" href="#">
+                            <span class="label">View Grades</span class="label">
+                        </a>
+                    </div>
+                </div> -->
+
+            </div>
+            </div>
+
+        {{/pagelayout_course}}
+
+        {{! Custom blocks at full header position }}
         {{{ addblockbutton_at_fullheader }}}
         {{#hasat_fullheaderblocks}}
             {{{ at_fullheaderblockHTML }}}
         {{/hasat_fullheaderblocks}}
 
+    </div>
     </div>
 </header>

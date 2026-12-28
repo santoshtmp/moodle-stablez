@@ -35,6 +35,16 @@ defined('MOODLE_INTERNAL') || die();
  * Provides methods for CRUD operations and metadata management for content.
  */
 class content_datarepository {
+    /**
+     * cta meta key
+     * Meta key used to store the encoded CTA buttons against a content record.
+     *
+     * Kept as a constant so field_cta_btns() and prepare_data_for_form()
+     * (and any future save-handling code) all read/write the same key.
+     */
+    public const CTA_META_KEY = 'block_content_cta';
+    public const BLOCK_REPEATED_ITEM_META_KEY = 'block_content_items';
+    public const BLOCK_TAG_LISTS_META_KEY = 'block_content_tag_lists';
 
     /**
      * Default content type constant.
@@ -174,6 +184,9 @@ class content_datarepository {
         }
         if (!empty($data->title)) {
             $data->title = format_string($data->title);
+        }
+        if (!empty($data->subtitle)) {
+            $data->subtitle = format_string($data->subtitle);
         }
         if ($data->image) {
             $data->image_url = page_manager::get_image_file_url($data);

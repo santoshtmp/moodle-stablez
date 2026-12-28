@@ -1,0 +1,51 @@
+#page-enrol-index.pagelayout-incourse {
+  .stablez-body-wrapper {
+    margin-top: #{fluid-clamp(20, 40)};
+
+    [role="main"] > h2 {
+      font-size: var(--text-2xl);
+      line-height: var(--lh-standard);
+      font-weight: 600;
+      margin-bottom: #{fluid-clamp(16, 24)};
+    }
+  }
+
+  .box.generalbox {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-bottom: #{fluid-clamp(16, 24)};
+
+    .custom-fields {
+      display: flex;
+      flex-wrap: wrap;
+      gap: #{fluid-clamp(8, 16)};
+      margin-bottom: #{fluid-clamp(20, 28)};
+    }
+
+    .custom-field {
+      line-height: var(--lh-standard);
+      position: relative;
+      display: flex;
+      gap: 4px;
+      color: $N-900;
+
+      &::before {
+        content: "";
+        display: inline-flex;
+        background: $N-900;
+        height: 16px;
+        width: 16px;
+        position: relative;
+        top: 4px;
+      }
+    }
+
+    .custom-field--total_lessons:before {
+      mask: url(/theme/stablez/pix/icons/lesson.svg) no-repeat;
+    }
+
+    .custom-field--skill_level:before {
+      mask: url(/theme/stablez/pix/icons/level.svg) no-repeat;
+    }
+  }
+}

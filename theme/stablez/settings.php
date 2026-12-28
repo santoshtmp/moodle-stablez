@@ -143,6 +143,7 @@ if ($ADMIN->fulltree) {
     \theme_stablez\form\theme_settings::courses_settings($settings);
     \theme_stablez\form\theme_settings::footer_settings($settings);
     \theme_stablez\form\theme_settings::login_signup_settings($settings);
+    \theme_stablez\form\theme_settings::contact_detail_setting($settings);
     \theme_stablez\form\theme_settings::style_script_settings($settings);
     \theme_stablez\form\theme_settings::stablez_advance_settings($settings);
 }

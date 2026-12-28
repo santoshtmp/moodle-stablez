@@ -1,0 +1,86 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_stablez/parts/course/continue-course-card
+}}
+
+<div id="course-{{id}}" class="continue-course-card course-card">
+    <div class="continue-course-wrapper">
+        <div class="course-info">
+            <div class="course-category d-none" id="course-category-id-{{category}}">{{categoryname}}</div>
+            <div class="course-title">
+                <a href="{{course_url}}">
+                    <h3 class="mt-0">{{fullname}}</h3>
+                </a>
+            </div>
+
+            <div class="course-resume-info">
+                {{#current_cm_section_name}}
+                <span class="current-cm-section-name">{{current_cm_section_name}}</span>
+                {{/current_cm_section_name}}
+                {{#current_cm_name}}
+                <span class="dot"></span>
+                <span class="current-cm-name">{{current_cm_name}}</span>
+                {{/current_cm_name}}
+            </div>
+
+            {{#is_enrolled}}
+            <div class="course-progress last-access-progress">
+                <div class="progress-text-wrapper">
+                <p class="progress-text">{{#str}}course_progress,theme_stablez{{/str}}</p>
+                    <span class="progress-percentage progress-text"> {{progress}}% </span>
+                </div>
+                <div class="progress progress-bar-wrapper">
+                    <div class="progress-bar" data-progress="{{progress}}" aria-valuemin="0"
+                        aria-valuemax="100" style="width: {{progress}}%;">
+                    </div>
+                </div>
+            </div>
+            {{/is_enrolled}}
+
+        
+        </div>
+        <div class="my-learning-btn-wrapper">
+            <div class="enrollment-meta">
+            {{! For incomplete courses }}
+            {{^iscompletedcourse}}
+                {{! if self enrollment method }}
+                {{#usercourseenrolments.self.timecreated_format}}
+                    {{#str}}enrolled_on,theme_stablez{{/str}} {{usercourseenrolments.self.timecreated_format}}
+                {{/usercourseenrolments.self.timecreated_format}}
+                {{! if not self enrollment method }}
+                {{^usercourseenrolments.self.timecreated_format}}
+                    {{! if manual enrollment method }}
+                    {{#usercourseenrolments.manual.timecreated_format}}
+                        {{#str}}enrolled_on,theme_stablez{{/str}} {{usercourseenrolments.manual.timecreated_format}}
+                    {{/usercourseenrolments.manual.timecreated_format}}
+                {{/usercourseenrolments.self.timecreated_format}}
+            {{/iscompletedcourse}}
+            {{! For complete courses }}
+            {{#iscompletedcourse}}
+                {{#str}}completed_on,theme_stablez{{/str}} {{timecompleted_format}}
+            {{/iscompletedcourse}}
+            </div>  
+            {{! Course resume button }}
+            {{> block_stablezblocks/resume_course_btn }}
+        </div>
+    </div>
+
+    <a href="{{course_url}}" class="btn  view-course-detail-btn ">
+        {{#str}}viewcoursedetails,theme_stablez{{/str}} 
+    </a>
+ </div>

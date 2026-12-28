@@ -1,0 +1,175 @@
+body.content-about-moocs {
+  .stablez-body-wrapper {
+    margin-top: 0;
+  }
+  .stablez-drawers-page {
+    margin-bottom: 0;
+  }
+}
+
+.stablez-block.block:has(.about-us-sections) {
+  padding: 0 1rem !important;
+  margin-bottom: 0 !important;
+
+  .card-text {
+    margin-top: 0 !important;
+  }
+
+  &:has(.about-us-banner) {
+    background-color: $B-50;
+  }
+
+  &:has(.about-us-section, .about-us-partner) {
+    background-color: $N-0;
+  }
+}
+
+.about-us-banner {
+  padding-top: #{fluid-clamp(32, 88)};
+  display: grid;
+  gap: #{fluid-clamp(24, 49)};
+
+  @include mq("md-lg", min) {
+    grid-template-columns: minmax(0, 520fr) minmax(0, 631fr);
+  }
+}
+
+.tagline {
+  font-weight: 600;
+  font-size: 12px;
+  line-height: var(--lh-standard);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  //   color: $O-500;
+  color: $B-500;
+  display: inline-flex;
+}
+
+//  for hero-banner
+@include mq("md-lg", min) {
+  .about-hero-content {
+    padding-bottom: #{fluid-clamp(24, 82)};
+  }
+}
+
+.about-hero-tagline {
+  margin-bottom: #{fluid-clamp(16, 22)};
+}
+
+.about-us-title {
+  font-weight: 600;
+  color: $N-900;
+  margin-bottom: #{fluid-clamp(16, 22)};
+  font-size: var(--text-5xl);
+  line-height: var(--lh-base);
+}
+.about-us-hero-btn {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.about-hero-image {
+  aspect-ratio: 631 / 385;
+  position: relative;
+  overflow: hidden;
+
+  &:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    aspect-ratio: 631 / 624;
+    background: #f3c85b;
+    border-radius: 999px;
+  }
+
+  img {
+    position: absolute;
+    max-width: 100%;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    left: -36px;
+    object-fit: cover;
+  }
+}
+
+//  For section
+.about-us-section {
+  padding-block: #{fluid-clamp(24, 80)} #{fluid-clamp(24, 60)};
+}
+
+.about-section-title {
+  font-weight: 700;
+  font-size: var(--text-32);
+  line-height: var(--lh-base);
+  color: $N-900;
+  margin-bottom: #{fluid-clamp(12, 16)};
+  max-width: 820px;
+}
+
+.about-us-section-paragraph {
+  max-width: 820px;
+  font-size: var(--text-base);
+  line-height: var(--lh-standard);
+  color: $N-600;
+}
+
+//  For IN PARTNERSHIP WITH
+.about-us-partner {
+  padding-block: #{fluid-clamp(24, 72)};
+}
+
+.about-partner-header {
+  max-width: 617px;
+  margin-bottom: #{fluid-clamp(16, 32)};
+}
+
+.about-partner-card {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+  @include mq(xl, min) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.about-partner-card-item {
+  border: 1px solid $N-100;
+  background: $N-0;
+  padding: #{fluid-clamp(16, 24)};
+  border-radius: #{fluid-clamp(16, 24)};
+}
+
+.about-partner-card-img {
+  --size: #{fluid-clamp(32, 48)};
+  width: var(--size);
+  height: var(--size);
+  border-radius: #{fluid-clamp(8, 12)};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $O-50;
+  margin-bottom: 16px;
+
+  > img {
+    width: #{fluid-clamp(18, 24)};
+    height: #{fluid-clamp(18, 24)};
+    display: inline-flex;
+  }
+}
+
+.about-partner-card-title {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: var(--lh-standard);
+  margin-bottom: 4px;
+}
+
+.about-partner-card-desc {
+  font-size: 14px;
+  line-height: var(--lh-standard);
+  color: $N-600;
+}
+
+//  for last-section

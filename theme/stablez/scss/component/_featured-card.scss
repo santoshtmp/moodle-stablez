@@ -1,0 +1,69 @@
+//  Common feature card
+.feature-card {
+  display: grid;
+  margin-top: #{fluid-clamp(20, 40)};
+  grid-template-columns: repeat(auto-fill, minmax(min(17.5rem, 100%), 1fr));
+  gap: 20px;
+
+  @include mq(xl, min) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.feature-card-item {
+  //   aspect-ratio: 386 / 411;
+  border-radius: #{fluid-clamp(16, 24)};
+  padding: #{fluid-clamp(16, 32)};
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: #{fluid-clamp(32, 96)};
+
+  &:nth-child(3n + 1) {
+    background: $B-50;
+  }
+
+  &:nth-child(3n + 2) {
+    background: #cef5f1;
+  }
+
+  &:nth-child(3n) {
+    background: #f7d4e4;
+  }
+}
+
+.feature-card-top {
+  display: flex;
+  flex-direction: column;
+  gap: #{fluid-clamp(16, 32)};
+}
+
+.feature-card-tagline {
+  font-size: var(--text-sm);
+  line-height: var(--lh-standard);
+  color: $N-900;
+  display: inline-flex;
+}
+
+.feature-card-img {
+  --size: #{fluid-clamp(56, 80)};
+  width: var(--size);
+  height: var(--size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feature-card-title {
+  font-weight: 600;
+  font-size: var(--text-2xl);
+  line-height: var(--lh-base);
+  color: $N-900;
+  margin-bottom: 12px;
+}
+
+.feature-card-desc {
+  font-size: var(--text-base);
+  color: $N-700;
+  line-height: var(--lh-standard);
+}

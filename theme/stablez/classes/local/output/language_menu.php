@@ -54,6 +54,8 @@ class language_menu extends \core\output\language_menu {
                 'isactive' => $isactive,
                 'url' => $isactive ? new \moodle_url('#') : new \moodle_url($this->page->url, ['lang' => $langtype]),
                 'langtype' => $langtype,
+                'symbol' => $this->get_lang_symbol($langtype),
+
             ];
             if (!empty($attributes)) {
                 $node['attributes'] = $attributes;
@@ -71,6 +73,44 @@ class language_menu extends \core\output\language_menu {
             'title' => $activelanguage,
             'active_langtype' => $active_langtype,
             'items' => $nodes,
+            'symbol' => $this->get_lang_symbol($active_langtype),
         ];
+    }
+
+    /**
+     * Get the symbol for a given language type.
+     *
+     * @param string $langtype The language type.
+     * @return string The symbol for the language.
+     */
+    public function get_lang_symbol($langtype) {
+        if ($langtype === 'en') {
+            return 'EN';
+        } else if ($langtype === 'ne') {
+            return 'ने';
+        } else if ($langtype === 'fr') {
+            return 'FR';
+        } else if ($langtype === 'es') {
+            return 'ES';
+        } else if ($langtype === 'de') {
+            return 'DE';
+        } else if ($langtype === 'it') {
+            return 'IT';
+        } else if ($langtype === 'pt') {
+            return 'PT';
+        } else if ($langtype === 'zh_cn') {
+            return 'ZH-CN';
+        } else if ($langtype === 'ja') {
+            return 'JA';
+        } else if ($langtype === 'ko') {
+            return 'KO';
+        } else if ($langtype === 'ru') {
+            return 'RU';
+        } else if ($langtype === 'ar') {
+            return 'AR';
+        } else if ($langtype === 'hi') {
+            return 'HI';
+        }
+        return '';
     }
 }

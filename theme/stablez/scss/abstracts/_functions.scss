@@ -1,0 +1,54 @@
+/* 1. Function Definition */
+@function fluid-clamp($min-px, $max-px, $min-vw: 390, $max-vw: 1366) {
+  $slope: ($max-px - $min-px) / ($max-vw - $min-vw);
+  $intercept-px: $min-px - ($slope * $min-vw);
+
+  $min-rem: $min-px / 16;
+  $max-rem: $max-px / 16;
+  $intercept-rem: $intercept-px / 16;
+
+  $sign: "+";
+  @if $intercept-rem < 0 {
+    $sign: "-";
+    $intercept-rem: abs($intercept-rem);
+  }
+
+  @return clamp(
+    #{$min-rem}rem,
+    calc(#{$slope * 100}vw #{$sign} #{$intercept-rem}rem),
+    #{$max-rem}rem
+  );
+}
+
+/* 2. Create CSS Custom Properties (Tokens) */
+// :root {
+//   --fs-sm: #{fluid-clamp(12, 14)};
+//   --fs-base: #{fluid-clamp(14, 16)};
+//   --fs-lg: #{fluid-clamp(16, 20)};
+//   --fs-xl: #{fluid-clamp(18, 24)};
+//   --fs-2xl: #{fluid-clamp(20, 28)};
+//   --fs-3xl: #{fluid-clamp(22, 32)};
+//   --fs-4xl: #{fluid-clamp(24, 40)};
+//   --fs-5xl: #{fluid-clamp(24, 48)};
+// }
+
+/* 3. Reusable Utility Classes for Components */
+// .text-5xl {
+//   font-size: var(--fs-5xl);
+// }
+// .text-4xl {
+//   font-size: var(--fs-4xl);
+// }
+// .text-3xl {
+//   font-size: var(--fs-3xl);
+// }
+
+/* 4. Use Directly inside Components */
+// .card-header h2 {
+//   font-size: var(--fs-5xl) !important;
+// }
+
+// .hero-banner {
+//   font-size: var(--fs-5xl);
+//   padding-block: var(--fs-3xl);
+// }

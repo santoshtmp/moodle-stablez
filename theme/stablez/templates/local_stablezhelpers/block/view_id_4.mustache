@@ -1,0 +1,71 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_stablezhelpers/block/view
+
+}}
+
+<div {{#block_stablez_id}}id=" block-stablez-{{block_stablez_id}}" {{/block_stablez_id}}
+    class="content-block-view about-us-sections about-us-banner container" 
+    content-block-id="{{content.id}}"
+    >
+    <div class="about-hero-content">  
+    {{>theme_stablez/parts/content-edit-button}}  
+
+    {{#content.subtitle}}
+    <span class="tagline about-hero-tagline">
+    {{{content.subtitle}}}
+    </span>
+    {{/content.subtitle}}
+
+    {{#content.title}}
+    <h1 class="about-us-title">
+    {{{content.title}}}
+    </h1>
+    {{/content.title}}
+
+        {{! Content body }}
+    {{#content.content}}
+    <div class="content-body m-3">
+        {{{content.content}}}
+    </div>
+    {{/content.content}}
+
+  
+
+      {{#content.isctabuttons}}
+    <div class="cta-buttons about-us-hero-btn">
+        {{#content.ctabuttons}}
+            <a class="btn {{#style}}btn-{{style}}{{/style}}" href="{{url}}">
+            {{label}}
+            </a>
+   {{/content.ctabuttons}}
+    </div>
+    {{/content.isctabuttons}}
+
+    </div>
+
+    {{! Content image }}
+    {{#content.image_url}}
+    <div class="image-wrap about-hero-image">
+        <img src="{{url}}" alt="{{alt}}">
+    </div>
+    {{/content.image_url}}
+   
+
+    
+</div>

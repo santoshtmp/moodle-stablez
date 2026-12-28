@@ -17,7 +17,7 @@
 {{!
     @template theme_stablez/parts/courseindex
 }}
-
+{{^hide_course_index}}
 {{#courseindex}}
     {{< theme_boost/drawer }}
         {{$id}}theme_boost-drawers-courseindex{{/id}}
@@ -39,3 +39,4 @@
         {{/closebuttonicon}}
     {{/ theme_boost/drawer}}
 {{/courseindex}}
+{{/hide_course_index}}

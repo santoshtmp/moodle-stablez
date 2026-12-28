@@ -20,7 +20,7 @@
     Page footer.
 }}
 
-<footer id="page-footer" class="stablez-footer bg-white">
+<footer id="page-footer" class="stablez-footer">
     <div class="footer-main-wrapper px-3">
         <div class="footer-wrapper container">
             <div class="footer-items">
@@ -28,7 +28,7 @@
                 <div class="site-name footer-desc">
                     <div class="logo-wrapper">
                         {{# output.get_logo_url }}
-                            <img src="{{output.get_logo_url}}" class="logo me-1" alt="{{sitename}}">
+                            <img src="{{output.get_logo_url}}" class="logo footer-logo" alt="{{sitename}}">
                             {{# output.get_theme_stablez_logo_description }}
                             <div class="logo-description">  
                             {{{output.get_theme_stablez_logo_description}}}
@@ -108,38 +108,6 @@
                         </li>
                         {{/contacstettings.other_contact_info}}
                     </ul>
-                    {{#contacstettings.social_link}}
-                    <div class="social_link">
-                        {{#facebook}}
-                        <div class="facebook social_icon">
-                            <a href="{{facebook}}" > 
-                                <img src="{{{ output.wwwpath}}}/theme/stablez/pix/icons/facebook.svg" alt="facebook-icon">
-                            </a>
-                        </div>
-                        {{/facebook}}
-                        {{#twitter}}
-                        <div class="twitter social_icon">
-                            <a href="{{twitter}}" > 
-                                <img src="{{{ output.wwwpath}}}/theme/stablez/pix/icons/twitter.svg" alt="twitter-icon">
-                            </a>    
-                        </div>
-                        {{/twitter}}
-                        {{#linkedin}}
-                        <div class="linkedin social_icon">
-                            <a href="{{linkedin}}" > 
-                                <img src="{{{ output.wwwpath}}}/theme/stablez/pix/icons/linkedin.svg" alt="linkedin-icon">
-                            </a>
-                        </div>
-                        {{/linkedin}}
-                        {{#instagram}}
-                        <div class="instagram social_icon">
-                            <a href="{{instagram}}" > 
-                                <img src="{{{ output.wwwpath}}}/theme/stablez/pix/icons/instagram.svg" alt="instagram-icon">
-                            </a>
-                        </div>
-                        {{/instagram}}
-                    </div>
-                    {{/contacstettings.social_link}}
                 </div>
                 {{/contacstettings.isEmpty}}
                 {{/footersettings.footer_contact_section}}
@@ -167,10 +135,44 @@
             </div>
         </div>
     </div>
-    <div class="copyright px-3 footer-copyright-wrapper">
-        <div class="container footer-copyright">
+    <div class="footer-bottom-wrapper px-3">
+    <div class="footer-bottom container">
+        <div class="footer-copyright">
         {{footersettings.copyright}}
-        </div>    
+        </div>   
+        {{#contacstettings.social_link}}
+        <div class="social_link">
+            {{#facebook}}
+            <div class="facebook social_icon">
+                <a href="{{facebook}}" > 
+                    <img src="{{{ output.wwwpath}}}/theme/stablez/pix/icons/facebook.svg" alt="facebook-icon">
+                </a>
+            </div>
+            {{/facebook}}
+            {{#twitter}}
+            <div class="twitter social_icon">
+                <a href="{{twitter}}" > 
+                    <img src="{{{ output.wwwpath}}}/theme/stablez/pix/icons/twitter.svg" alt="twitter-icon">
+                </a>    
+            </div>
+            {{/twitter}}
+            {{#linkedin}}
+            <div class="linkedin social_icon">
+                <a href="{{linkedin}}" > 
+                    <img src="{{{ output.wwwpath}}}/theme/stablez/pix/icons/linkedin.svg" alt="linkedin-icon">
+                </a>
+            </div>
+            {{/linkedin}}
+            {{#instagram}}
+            <div class="instagram social_icon">
+                <a href="{{instagram}}" > 
+                    <img src="{{{ output.wwwpath}}}/theme/stablez/pix/icons/instagram.svg" alt="instagram-icon">
+                </a>
+            </div>
+            {{/instagram}}
+        </div>
+        {{/contacstettings.social_link}} 
+    </div>
     </div>
 
     {{{ output.standard_footer_html }}}

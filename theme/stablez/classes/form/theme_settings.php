@@ -18,7 +18,7 @@
  * stablez plugin config settings
  * @package   theme_stablez
  * @copyright 2025 stablez
- * @author     santoshtmp7 https://santoshmagar.com.np/
+ * @author    santoshtmp7 https://santoshmagar.com.np/
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -40,13 +40,13 @@ defined('MOODLE_INTERNAL') || die;
 
 
 /**
- * 
+ * Theme settings class
  */
 class theme_settings {
-
-
     /**
      * general_setting   
+     * 
+     * @param admin_settingpage $settings
      * 
      */
     public static function general_setting($settings) {
@@ -97,6 +97,20 @@ class theme_settings {
         // $setting = new admin_setting_heading($name, $heading, $information);
         // $general_tab->add($setting);
 
+
+        // Must add the page after definiting all the settings!
+        $settings->add($general_tab);
+    }
+
+    /**
+     * contact_detail_setting   
+     * 
+     * @param admin_settingpage $settings
+     */
+    public static function contact_detail_setting($settings) {
+        global $CFG;
+        $contact_detail_tab = new admin_settingpage('contact_detail_tab', get_string('contact_settings', 'theme_stablez'));
+
         /**
          * -------------------- Setting heading :: Contact Detain --------------------
          */
@@ -104,7 +118,7 @@ class theme_settings {
         $heading = 'Contact Detail';
         $information = '+ For more <a href="/admin/settings.php?section=supportcontact"> Support contact </a> ';
         $setting = new admin_setting_heading($name, $heading, $information);
-        $general_tab->add($setting);
+        $contact_detail_tab->add($setting);
 
         // Contact Form Recipient Email
         $name = 'theme_stablez/contact_form_recipient_email';
@@ -112,7 +126,7 @@ class theme_settings {
         $description = 'The email of contact form recipient.';
         $default = '';
         $setting = new admin_setting_configtext($name, $title, $description, $default);
-        $general_tab->add($setting);
+        $contact_detail_tab->add($setting);
 
         // Contact Form Recipient Name
         $name = 'theme_stablez/contact_form_recipient_name';
@@ -120,10 +134,10 @@ class theme_settings {
         $description = 'The Name of contact form recipient.';
         $default = '';
         $setting = new admin_setting_configtext($name, $title, $description, $default);
-        $general_tab->add($setting);
+        $contact_detail_tab->add($setting);
 
         $setting = new admin_setting_heading('contact_form_recipient_separator', '', '<hr>');
-        $general_tab->add($setting);
+        $contact_detail_tab->add($setting);
 
 
         // contact institution name
@@ -132,7 +146,7 @@ class theme_settings {
         $description = "Contact company/institution name";
         $default = '';
         $setting = new admin_setting_configtext($name, $title, $description,  $default);
-        $general_tab->add($setting);
+        $contact_detail_tab->add($setting);
 
         // location address.
         $name = 'theme_stablez/location_address';
@@ -140,7 +154,7 @@ class theme_settings {
         $description = "";
         $default = 'Kathmandu, Nepal';
         $setting = new admin_setting_configtext($name, $title, $description,  $default);
-        $general_tab->add($setting);
+        $contact_detail_tab->add($setting);
 
         // map_location.
         $name = 'theme_stablez/map_location';
@@ -148,7 +162,7 @@ class theme_settings {
         $description = 'Map Location point; Support iframe tag or only src';
         $default = '';
         $setting = new admin_setting_configtextarea($name, $title, $description,  $default);
-        $general_tab->add($setting);
+        $contact_detail_tab->add($setting);
 
         // phone_num.
         $name = 'theme_stablez/phone_number';
@@ -156,7 +170,7 @@ class theme_settings {
         $description = get_string('phone_numberdesc', 'theme_stablez');
         $default = '98xxxxxxxx';
         $setting = new admin_setting_configtext($name, $title, $description,  $default);
-        $general_tab->add($setting);
+        $contact_detail_tab->add($setting);
 
         // Mail.
         $name = 'theme_stablez/mail';
@@ -164,14 +178,14 @@ class theme_settings {
         $description = get_string('maildesc', 'theme_stablez');
         $default = 'stablez-theme@stableztheme.com';
         $setting = new admin_setting_configtext($name, $title, $description,  $default);
-        $general_tab->add($setting);
+        $contact_detail_tab->add($setting);
 
         $name = 'theme_stablez/other_contact_info';
         $title = 'Other Contact Information';
         $description = '';
         $default = '';
         $setting = new admin_setting_confightmleditor($name, $title, $description,  $default);
-        $general_tab->add($setting);
+        $contact_detail_tab->add($setting);
 
         // Website.
         $name = 'theme_stablez/website';
@@ -179,47 +193,44 @@ class theme_settings {
         $description = get_string('websitedesc', 'theme_stablez');
         $default = 'stablez-theme-site-url.com';
         $setting = new admin_setting_configtext($name, $title, $description,  $default);
-        $general_tab->add($setting);
+        $contact_detail_tab->add($setting);
 
         // Facebook url setting.
         $name = 'theme_stablez/facebook';
         $title = get_string('facebook', 'theme_stablez');
         $description = get_string('facebookdesc', 'theme_stablez');
         $setting = new admin_setting_configtext($name, $title, $description, 'http://www.facebook.com');
-        $general_tab->add($setting);
+        $contact_detail_tab->add($setting);
 
         // Twitter url setting.
         $name = 'theme_stablez/twitter';
         $title = get_string('twitter', 'theme_stablez');
         $description = get_string('twitterdesc', 'theme_stablez');
         $setting = new admin_setting_configtext($name, $title, $description, 'http://www.twitter.com');
-        $general_tab->add($setting);
+        $contact_detail_tab->add($setting);
 
         // Instagram url setting.
         $name = 'theme_stablez/instagram';
         $title = get_string('instagram', 'theme_stablez');
         $description = get_string('instagramdesc', 'theme_stablez');
         $setting = new admin_setting_configtext($name, $title, $description, 'https://www.instagram.com');
-        $general_tab->add($setting);
+        $contact_detail_tab->add($setting);
 
         // Linkdin url setting.
         $name = 'theme_stablez/linkedin';
         $title = get_string('linkedin', 'theme_stablez');
         $description = get_string('linkedindesc', 'theme_stablez');
         $setting = new admin_setting_configtext($name, $title, $description, 'http://www.linkedin.com');
-        $general_tab->add($setting);
-
-
+        $contact_detail_tab->add($setting);
 
         // Must add the page after definiting all the settings!
-        $settings->add($general_tab);
+        $settings->add($contact_detail_tab);
     }
 
-    /*
-    * -----------------------
-    * Frontpage settings tab
-    * -----------------------
-    */
+    /**
+     * Frontpage settings tab
+     * @param admin_settingpage $settings
+     */
     public static function frontpage_setting($settings) {
 
         $frontpage_tab = new admin_settingpage('frontpage_setting_tab', get_string('frontpage', 'theme_stablez'));
@@ -311,6 +322,13 @@ class theme_settings {
                 $setting = new admin_setting_configtextarea($name, $title, $description, $default, $paramtype = PARAM_RAW, $cols = '60', $rows = '3');
                 $frontpage_tab->add($setting);
 
+                $name = 'theme_stablez/banner_subtitle_1';
+                $title = "Hero Banner Sub Title";
+                $description = '';
+                $default = '';
+                $setting = new admin_setting_configtextarea($name, $title, $description, $default, $paramtype = PARAM_RAW, $cols = '60', $rows = '3');
+                $frontpage_tab->add($setting);
+
                 $name = 'theme_stablez/banner_description_1';
                 $title = "Hero Banner Description";
                 $description = '';
@@ -325,6 +343,20 @@ class theme_settings {
                 // $opts = array('accepted_types' => array('.png', '.jpg', '.gif', '.tiff', '.svg'), 'maxfiles' => 1);
                 $opts = array('accepted_types' => array('image'), 'maxfiles' => 1);
                 $setting = new admin_setting_configstoredfile($name, $title, $description, $filearea, 0, $opts);
+                $frontpage_tab->add($setting);
+
+                $name = 'theme_stablez/banner_image_tags_1';
+                $title = 'Banner Image Tags';
+                $description = 'Enter image tags for the image, one tag per line. <br>Example: tag line text|tag line class name|icon path <br>Completely Free|completely-free|/theme/stablez/pix/icon/completely-free.svg <br>login page image<br>';
+                $default = '';
+                $setting = new admin_setting_configtextarea($name, $title, $description, $default);
+                $frontpage_tab->add($setting);
+
+                $name = 'theme_stablez/banner_tagline_1';
+                $title = "Hero Banner Tag Line";
+                $description = '';
+                $default = '';
+                $setting = new admin_setting_configtextarea($name, $title, $description, $default, $paramtype = PARAM_RAW, $cols = '60', $rows = '3');
                 $frontpage_tab->add($setting);
             }
 
@@ -362,6 +394,7 @@ class theme_settings {
                     $default = 'default';
                     $choices = [
                         'primary' => 'Primary Button Layout', // add stablez-primary-btn
+                        'secondary' => 'Secondary Button Layout', // add stablez-primary-btn
                         'outline-primary' => 'Outline Primary Button Layout', // add stablez-course-card css class
                     ];
                     $setting = new admin_setting_configselect($name, $title, $description, $default, $choices);
@@ -472,11 +505,10 @@ class theme_settings {
         $settings->add($frontpage_tab);
     }
 
-    /*
-    * --------------------
-    * Courses settings tab
-    * --------------------
-    */
+    /** 
+     * Courses settings tab
+     * @param admin_settingpage $settings
+     */
     public static function courses_settings($settings) {
         $courses_tab = new admin_settingpage('courses_settings_tab', 'Courses');
         /**
@@ -517,6 +549,7 @@ class theme_settings {
         $choices = [
             'default' => 'Default Layout',
             'hide' => 'Hide Layout',
+            'custom' => 'Custom Layout',
             // 'slider' => 'Slider Layout',
         ];
         $setting = new admin_setting_configselect($name, $title, $description, $default, $choices);
@@ -562,12 +595,10 @@ class theme_settings {
         $settings->add($courses_tab);
     }
 
-
-    /*
-    * --------------------
-    * Footer settings tab
-    * --------------------
-    */
+    /**
+     * Footer settings tab
+     * @param admin_settingpage $settings
+     */
     public static function footer_settings($settings) {
         $footer_tab = new admin_settingpage('footer_settings_tab', get_string('footer', 'theme_stablez'));
 
@@ -695,16 +726,15 @@ class theme_settings {
         $settings->add($footer_tab);
     }
 
-    /*
-    * --------------------
-    * Login Signup settings tab
-    * --------------------
-    */
+    /**
+     * Login Signup settings tab
+     * @param admin_settingpage $settings
+     */
     public static function login_signup_settings($settings) {
         $login_signup_tab = new admin_settingpage('login_signup_settings_tab', "Login Signup");
 
         $name = 'theme_stablez/login_signup_general';
-        $heading = 'General Setting';
+        $heading = 'Login Signup - General Setting';
         $information = '+ For Default <a href="/admin/settings.php?section=loginsettings"> Login settings </a> ';
         $setting = new admin_setting_heading($name, $heading, $information);
         $login_signup_tab->add($setting);
@@ -717,12 +747,36 @@ class theme_settings {
         $setting->set_updatedcallback('theme_reset_all_caches');
         $login_signup_tab->add($setting);
 
+        $name = 'theme_stablez/loginbackgroundimage_tags';
+        $title = 'Image Tags';
+        $description = 'Enter image tags for the login background image, one tag per line. <br>Example: tag line text|tag line class name|icon path <br>Completely Free|completely-free|/theme/stablez/pix/icon/completely-free.svg <br>login page image<br>';
+        $default = '';
+        $setting = new admin_setting_configtextarea($name, $title, $description, $default);
+        $login_signup_tab->add($setting);
+
+        $name = 'theme_stablez/custom_leftinstructions_check';
+        $title = 'Custom Left Instructions';
+        $description = 'Enter custom instructions for the left panel of the login/registration page.';
+        $default = 0;
+        $setting = new admin_setting_configcheckbox($name, $title, $description, $default);
+        $login_signup_tab->add($setting);
+
+        if (get_config('theme_stablez', 'custom_leftinstructions_check')) {
+            $name = 'theme_stablez/custom_leftinstructions_content';
+            $title = 'Custom Left Instructions';
+            $description = 'Enter custom instructions for the left panel of the login/registration page.';
+            $default = '';
+            $setting = new admin_setting_confightmleditor($name, $title, $description, $default);
+            $login_signup_tab->add($setting);
+        }
+
         // ------------------------------------------------------------------------------------------
         $settings->add($login_signup_tab);
     }
 
     /**
      * stablez_advance_settings
+     * @param admin_settingpage $settings
      */
     public static function stablez_advance_settings($settings) {
 
@@ -780,7 +834,7 @@ class theme_settings {
 
     /**
      * style_script_settings   
-     * 
+     * @param admin_settingpage $settings
      */
     public static function style_script_settings($settings) {
         global $CFG;

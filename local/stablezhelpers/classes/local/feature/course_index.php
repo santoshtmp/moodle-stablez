@@ -25,6 +25,8 @@
 
 namespace local_stablezhelpers\local\feature;
 
+use local_stablezhelpers\local\service\course_service;
+
 defined('MOODLE_INTERNAL') || die();
 
 /**
@@ -695,9 +697,15 @@ class course_index {
      *
      * @return string
      */
-    public function render_course_index(): string {
+    public function render_course_index($filterparam = []): string {
         global $OUTPUT;
         $data = $this->get_data();
+        $addcompletionprogressbar = (bool)($filterparam['addcompletionprogressbar'] ?? false);
+        if ($addcompletionprogressbar) {
+            $course_percentage = course_service::get_course_completion_progress($this->course);
+            $data['addcompletionprogressbar'] = true;
+            $data['course_percentage'] = $course_percentage;
+        }
         return $OUTPUT->render_from_template('local_stablezhelpers/course_index/index', $data);
     }
     /**

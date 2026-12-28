@@ -16,7 +16,12 @@
 
 namespace theme_stablez\local\output;
 
+use action_menu;
+use action_menu_link_secondary;
+use context_coursecat;
 use core_course_category;
+use core_course\course_request;
+use moodle_page;
 use moodle_url;
 
 /**
@@ -28,6 +33,71 @@ use moodle_url;
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class category_action_bar extends \core_course\output\category_action_bar {
+
+    /**
+     * Export the content to be displayed on the category page.
+     *
+     * @param \renderer_base $output
+     * @return array Consists of the following:
+     *              - categoryselect A list of available categories to be fed into a urlselect
+     *              - search The course search form
+     *              - additionaloptions Additional actions that can be performed in a category
+     */
+    public function export_for_template_filter_actionbar(\renderer_base $output): array {
+        $additionaloptions = $this->get_additional_category_options();
+        // Generate the action menu if there are additional options.
+        if (!empty($additionaloptions)) {
+            $actionmenu = new action_menu();
+            $actionmenu->set_kebab_trigger(get_string('moreactions'));
+            $actionmenu->set_additional_classes('ms-auto');
+            foreach ($additionaloptions['options'] as $option) {
+                $actionmenu->add(new action_menu_link_secondary(
+                    $option['url'],
+                    null,
+                    $option['string']
+                ));
+            }
+            $actionmenucontent = $output->render($actionmenu);
+        }
+
+        // 
+        $filtervalue_exist = false;
+        if ($this->searchvalue) {
+            $filtervalue_exist = true;
+        }
+        $categoryselectoptions = [];
+        $categorylistexist = false;
+        $categories = core_course_category::make_categories_list();
+        if (count($categories) > 1) {
+            $categoryid = optional_param('coursecategory', 0, PARAM_INT);
+            if (!$categoryid) {
+                $categoryid = optional_param('categoryid', 0, PARAM_INT);
+            }
+            if ($categoryid) {
+                $filtervalue_exist = true;
+            }
+            $categoryselectoptions[] = [
+                'id' => '',
+                'name' =>  get_string('allcoursecategory', 'theme_stablez'),
+            ];
+            $categorylistexist = true;
+            foreach ($categories as $id => $cat) {
+                $categoryselectoptions[] = [
+                    'id' => $id,
+                    'name' => $cat,
+                    'iscurrent' => ($categoryid == $id) ? true : false
+                ];
+            }
+        }
+
+        return [
+            'categorylistexist' => $categorylistexist,
+            'categoryselectoptions' => $categoryselectoptions,
+            'searchvalue' => $this->searchvalue,
+            'filtervalue_exist' => $filtervalue_exist,
+            'additionaloptions' => $actionmenucontent ?? '',
+        ];
+    }
 
     /**
      * Gets the url_select to be displayed in the participants page if available.

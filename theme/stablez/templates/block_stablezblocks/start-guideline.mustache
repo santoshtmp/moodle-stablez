@@ -1,0 +1,64 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_stablezblocks/start-guideline
+}}
+
+
+
+<div {{#block_stablez_id}}id="block-stablez-{{block_stablez_id}}" {{/block_stablez_id}}
+ class="start-guideline container">
+     {{>theme_stablez/parts/content-edit-button}}  
+    <div class="start-guideline-heading">
+        {{#start_guideline_heading}}
+        <span class="start-guideline-heading-tag tagline">{{start_guideline_heading}}</span>
+        {{/start_guideline_heading}}
+         {{#start_guideline_desc}}
+        <div class="start-guideline-description">
+            <h2>{{start_guideline_desc}}</h2>
+        </div>
+        {{/start_guideline_desc}}
+    </div>
+
+   
+
+    <div class="row">   
+        {{#start_guideline}}
+        <div class="start-guideline-item"> 
+            {{#image}}
+             <img src="{{image}}" alt="icon">
+            {{/image}}
+
+            <div class="start-guideline-number-wrapper"> 
+            <div class="start-guideline-number"> {{number}} </div>
+              <div class="start-guideline-step"> {{#str}}step,theme_stablez{{/str}} {{number}} </div>
+             </div>
+
+            <div class="start-guideline-content">
+            {{#title}}
+            <p class="title"> {{title}} </p>
+            {{/title}}
+
+            {{#desc}}
+            <div class="description"> {{{desc}}} </div>
+            {{/desc}}
+            </div>
+        </div>
+        {{/start_guideline}}
+    </div>
+    
+</div>

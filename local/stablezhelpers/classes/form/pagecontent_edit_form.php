@@ -59,6 +59,12 @@ class pagecontent_edit_form extends \moodleform {
 
         $mform->addElement('header', 'generalsettings', get_string($formheader, 'local_stablezhelpers'));
 
+        // Short name.
+        $mform->addElement('text', 'shortname', get_string('shortname', 'local_stablezhelpers'), ['size' => '60']);
+        $mform->setType('shortname', PARAM_TEXT);
+        $mform->addRule('shortname', null, 'required', null, 'client');
+        $mform->addHelpButton('shortname', 'shortname', 'local_stablezhelpers');
+
         // Title.
         $mform->addElement('text', 'title', get_string('title', 'local_stablezhelpers'), ['size' => '60']);
         $mform->setType('title', PARAM_TEXT);
@@ -66,11 +72,9 @@ class pagecontent_edit_form extends \moodleform {
         $mform->addRule('title', get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
         $mform->addHelpButton('title', 'title', 'local_stablezhelpers');
 
-        // Short name.
-        $mform->addElement('text', 'shortname', get_string('shortname', 'local_stablezhelpers'), ['size' => '60']);
-        $mform->setType('shortname', PARAM_TEXT);
-        $mform->addRule('shortname', null, 'required', null, 'client');
-        $mform->addHelpButton('shortname', 'shortname', 'local_stablezhelpers');
+        // Sub Title.
+        $mform->addElement('text', 'subtitle', 'Sub title', ['size' => '60']);
+        $mform->setType('subtitle', PARAM_TEXT);
 
         // // Content type selector.
         // $contenttypes = $this->get_content_types();
@@ -90,7 +94,7 @@ class pagecontent_edit_form extends \moodleform {
 
         $mform->addElement('editor', 'content', get_string('content', 'local_stablezhelpers'), $attr, $editoroptions);
         $mform->setType('content', PARAM_RAW);
-        $mform->addRule('content', null, 'required', null, 'client');
+        // $mform->addRule('content', null, 'required', null, 'client');
         $mform->addHelpButton('content', 'content', 'local_stablezhelpers');
 
         // -------------------------------------------------------------------------
@@ -294,16 +298,17 @@ class pagecontent_edit_form extends \moodleform {
             $errors['title'] = get_string('required');
         }
 
-        if (empty($data['content']['text'])) {
-            $errors['content'] = get_string('required');
-        }
+        // if (empty($data['content']['text'])) {
+        //     $errors['content'] = get_string('required');
+        // }
 
         if (!empty($data['shortname'])) {
             $datashortname = trim($data['shortname']);
+            $contenttype = trim($data['type']);
 
             $existing = $DB->get_record(
                 'local_stablezhelpers_content',
-                ['shortname' => $datashortname]
+                ['shortname' => $datashortname, 'contenttype' => $contenttype]
             );
 
             if ($existing && (!$data['id'] || $existing->id != $data['id'])) {

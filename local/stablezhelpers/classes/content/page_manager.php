@@ -73,14 +73,15 @@ class page_manager {
      * Get the action page URL for content editing.
      *
      * @param int|null $id Content ID for edit operations (null for current id)
+     * @param string $type
      * @param string $action
      *
      * @return \moodle_url URL to the content index page
      */
-    public static function get_action_page_url($id = null, $action = '') {
+    public static function get_action_page_url($id = null, $type = 'page', $action = '') {
         $id = $id ?: optional_param('id', 0, PARAM_INT);
         $param = [
-            'type' => 'page',
+            'type' => $type,
             'id' => $id
         ];
         if ($action) {
@@ -127,11 +128,13 @@ class page_manager {
     /**
      * Get the listing page URL for content management.
      *
-     * @return \moodle_url URL to the content index page
+     * @param array $param Parameters to append to the URL.
+     * @return \moodle_url URL to the content index page.
      */
-    public static function get_listing_page_url() {
-        return new \moodle_url(self::get_listing_page_path());
+    public static function get_listing_page_url(array $param = []) {
+        return new \moodle_url(self::get_listing_page_path(), $param);
     }
+
 
     /**
      * Get image options for file manager/editor.
@@ -225,7 +228,8 @@ class page_manager {
 
             // Prepare content data.
             $contentrecord = new \stdClass();
-            $contentrecord->title = $formdata->title;
+            $contentrecord->title = $formdata->title ?? '';
+            $contentrecord->subtitle = $formdata->subtitle ?? '';
             $contentrecord->shortname = $formdata->shortname ?? null;
             $contentrecord->contenttype = $formdata->type ?? content_datarepository::DEFAULT_CONTENT_TYPE;
             $contentrecord->status = $formdata->status ?? 0;
@@ -355,6 +359,83 @@ class page_manager {
                 );
             }
 
+            if ($contentrecord->contenttype === 'block') {
+
+                $ctabuttons = [];
+                $cta_id = 0;
+                if (!empty($formdata->cta_label)) {
+                    foreach ($formdata->cta_label as $i => $label) {
+                        $label = trim($label);
+                        $url   = trim($formdata->cta_url[$i] ?? '');
+
+                        // Skip fully blank rows (common when "add more" leaves an empty spare row).
+                        if ($label === '' && $url === '') {
+                            continue;
+                        }
+
+                        $ctabuttons[] = (object) [
+                            'id'    => $cta_id++,
+                            'label' => $label,
+                            'url'   => $url,
+                            'style' => $formdata->cta_style[$i] ?? 'primary',
+                        ];
+                    }
+                }
+
+                $block_cta_meta_key = 'block_content_cta';
+                content_datarepository::set_meta($itemid, $block_cta_meta_key, json_encode($ctabuttons));
+
+                if (property_exists($formdata, 'tag_lists')) {
+                    content_datarepository::set_meta(
+                        $itemid,
+                        content_datarepository::BLOCK_TAG_LISTS_META_KEY,
+                        trim($formdata->tag_lists)
+                    );
+                }
+
+                // -------------------------------------------------------------------------
+                // Repeated content items (title, sub title, desc, image).
+                // -------------------------------------------------------------------------
+                $contentitems = [];
+                $item_id = 0;
+                if (!empty($formdata->item['title'])) {
+                    foreach ($formdata->item['title'] as $i => $title) {
+                        $title    = trim($title);
+                        $subtitle = trim($formdata->item['subtitle'][$i] ?? '');
+                        $desc     = trim($formdata->item['desc'][$i] ?? '');
+                        $draftitemid = $formdata->item['image'][$i] ?? 0;
+
+                        $rowid = !empty($formdata->item['id'][$i]) ? (int) $formdata->item['id'][$i] : $item_id;
+                        $fileareaitemid = $itemid * 1000 + $rowid;
+
+                        if (!empty($draftitemid)) {
+                            file_save_draft_area_files(
+                                $draftitemid,
+                                $context->id,
+                                'local_stablezhelpers',
+                                'contentitemimage',
+                                $fileareaitemid,
+                                ['subdirs' => 0, 'maxfiles' => 1]
+                            );
+                        }
+
+                        $contentitems[] = (object) [
+                            'id'          => $rowid,
+                            'title'       => $title,
+                            'subtitle'    => $subtitle,
+                            'desc'        => $desc,
+                            'imageitemid' => $fileareaitemid,
+                        ];
+
+                        $item_id++;
+                    }
+                }
+
+                $block_items_meta_key = 'block_content_items';
+                content_datarepository::set_meta($itemid, $block_items_meta_key, json_encode($contentitems));
+            }
+
+
             $transaction->allow_commit();
 
             /*
@@ -412,7 +493,6 @@ class page_manager {
 
         \core\notification::success(get_string('contentdeleted', 'local_stablezhelpers'));
         redirect(new \moodle_url('/local/stablezhelpers/content/index.php'));
-
     }
 
     /**
@@ -437,15 +517,16 @@ class page_manager {
         $pagenumber = optional_param('spage', 0, PARAM_INT);
         $status = optional_param('status', 'all', PARAM_ALPHA);
         $search = optional_param('search', '', PARAM_TEXT);
+        $contenttype = optional_param('type', 'page', PARAM_TEXT);
         $sortby = optional_param('sortby', 'timemodified', PARAM_TEXT);
         $sortdir = optional_param('sortdir', SORT_DESC, PARAM_TEXT);
         $sortdir = ($sortdir == SORT_ASC) ? 'ASC' : 'DESC';
 
         // Build filter conditions.
         $filterconditions = [
-            'contenttype' => 'page',
             'status' => $status,
             'search' => $search,
+            'contenttype' => $contenttype,
         ];
         $sort = $sortby . ' ' . $sortdir;
         $perpage = 5;
@@ -499,7 +580,7 @@ class page_manager {
 
             // Edit action.
             $actionmenu->add(new \action_menu_link(
-                self::get_action_page_url($content->id, 'edit'),
+                self::get_action_page_url($content->id, $contenttype, 'edit'),
                 new pix_icon('t/edit', get_string('edit')),
                 get_string('edit'),
                 false,
@@ -508,7 +589,7 @@ class page_manager {
 
             // Delete action.
             $actionmenu->add(new \action_menu_link(
-                self::get_action_page_url($content->id, 'delete'),
+                self::get_action_page_url($content->id, $contenttype, 'delete'),
                 new pix_icon('t/delete', get_string('delete')),
                 get_string('delete'),
                 false,
@@ -538,7 +619,7 @@ class page_manager {
                 $datafrom++,
                 html_writer::link(
                     self::get_view_page_url($content->id),
-                    format_string($content->title)
+                    format_string($content->shortname) . " | " . format_string($content->title)
                 ),
                 ($content->status == 1) ? get_string('published', 'local_stablezhelpers') : get_string('draft', 'local_stablezhelpers'),
                 $authorname,

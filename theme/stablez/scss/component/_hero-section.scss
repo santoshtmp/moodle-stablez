@@ -2,228 +2,241 @@
 $banner-height: 540px;
 $smallBanner-height: 480px;
 
-.hero-banner {
-  min-height: $banner-height;
-  position: relative;
-  //   overflow: hidden;
-  display: flex;
-  flex-direction: column;
+//  New hero Banner
 
+// homepage hero section
+.home-hero-banner:has(.home-banner-info) {
+  background: $B-50;
+}
 
-  .banner-image {
-    img {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      inset: 0;
-      // background: $B-30;
-      object-fit: cover;
-      max-height: $banner-height;
-    }
-  }
+.tagline.banner-tagline {
+  color: $B-500;
+  margin-bottom: #{fluid-clamp(12, 16)};
+}
 
-  .banner-wrapper {
-    margin-top: auto;
-    //   margin-inline: auto;
-  }
-
-  .banner-content-wrapper {
-    position: relative;
-    margin-top: 320px;
-    padding-bottom: 90px;
-    z-index: 10;
-    display: flex;
-    flex-wrap: wrap;
-    max-width: 1241px;
-    margin-inline: auto;
-
-
-    .banner-information {
-      width: 100%;
-      padding: 76px 76px 92px;
-      // max-width: 701px;
-      background: $primary;
-      // background: rgb(0 54 122 / .8);
-      backdrop-filter: blur(50px);
-      border-radius: 12px 0 0 12px;
-    }
-
-    /* when login card exists */
-    &:has(.hero-banner-login-card) {
-      .banner-information {
-        max-width: 700px;
-      }
-    }
-
-    .continue-card {
-      position: relative;
-    }
-
-    .continue-last-course,
-    .hero-banner-login-card {
-      padding: 40px 40px 92px;
-      background: #fff;
-      flex: 1;
-      box-shadow: 10px 10px 50px 3px rgba(95, 95, 99, 0.11);
-      border-radius: 0 12px 12px 0;
-      width: 100%;
-      height: 100%;
-      max-width: 701px;
-    }
-
-    .banner-title {
-      @include baskervville(45px, 1.15, 400);
-      color: #fff;
-      margin-bottom: 15px;
-    }
-
-    .banner-description {
-      color: #fff;
-      font-size: 16px;
-    }
-
-    .continue-last-course {
-      position: relative;
-      font-size: 18px;
-      line-height: 1.5;
-      font-weight: 500;
-      display: grid;
-      place-content: center;
-    }
-
-    .continue-head p {
-      font-weight: 600;
-      font-size: 28px;
-      line-height: 36px;
-      color: #2f3034;
-      margin-bottom: 32px;
-    }
-
-    .nav-progress-completed {
-      margin-bottom: 28px;
-      border-bottom: 3px solid #ebf0ff;
-
-      p {
-        font-weight: 600;
-        font-size: 16px;
-        line-height: 24px;
-        color: #1b1b1d;
-        padding-bottom: 19px;
-        margin: 0;
-      }
-    }
-
-    .last-access-courses {
-      padding-bottom: 1rem;
-
-      .course-card {
-        .course-info {
-          padding-inline: 15px;
-          flex-basis: 80%;
-        }
-
-        .course-image {
-          position: relative;
-          aspect-ratio: 1 / 1;
-          overflow: hidden;
-          border-radius: 8px;
-
-          img {
-            width: 80px;
-            height: 80px;
-            object-fit: cover;
-            border-radius: 8px;
-          }
-        }
-
-        .course-category {
-          margin-bottom: 5px;
-          font-weight: 600;
-          font-size: 14px;
-          line-height: 22px;
-          text-transform: uppercase;
-          color: #5f5f63;
-        }
-
-        .course-title {
-          padding-inline: 0;
-
-          h5 {
-            font-weight: 600;
-            font-size: 18px;
-            line-height: 24px;
-            color: #2f3034;
-            margin-bottom: 20px;
-          }
-
-        }
-      }
-    }
-
-    #boxContinue {
-      max-width: 100%;
-
-      @media (min-width: 1273px) {
-        max-width: 540px;
-      }
-    }
-
-
-  }
-
-  @include mq(md-lg, max) {
-    .banner-content-wrapper {
-      flex-direction: column;
-      align-items: center;
-      // margin-bottom: 72px;
-    }
-
-    .banner-information {
-      border-radius: 12px 12px 0 0;
-      padding: 40px;
-    }
-
-    .continue-last-course,
-    .hero-banner-login-card {
-      border-radius: 0 0 12px 12px;
-      padding: 32px 32px 40px;
-    }
-  }
-
-  @include mq(sm, max) {
-    .banner-content-wrapper {
-      margin-top: 180px;
-    }
-
-    .banner-information {
-      padding: 32px;
-    }
-
-    .hero-banner {
-      min-height: $smallBanner-height;
-    }
-
-    .banner-image {
-      img {
-        max-height: $smallBanner-height;
-      }
-    }
-
-    .banner-title {
-      font-size: 32px;
-    }
+.banner-title {
+  font-weight: 600;
+  color: $N-900;
+  line-height: 1;
+  font-size: #{fluid-clamp(36, 70)};
+  margin-bottom: 8px;
+  span {
+    color: $B-500;
   }
 }
 
-// @include mq(xl, min) {
-//   .hero-banner {
-//     min-height: 55dvh;
-//   }
-// }
+.banner-description {
+  font-size: var(--text-base);
+  line-height: var(--lh-standard);
+  color: $N-600;
+  margin-bottom: #{fluid-clamp(16, 20)};
+}
+
+.hero-banner-cta {
+  gap: 12px;
+  margin-bottom: #{fluid-clamp(16, 20)};
+}
+
+.banner-tag-info {
+  font-size: 14px;
+  line-height: var(--lh-standard);
+  color: $N-600;
+  display: flex;
+  align-items: center;
+  gap: #{fluid-clamp(6, 10)};
+}
+
+.indicator-dots {
+  display: flex;
+  align-items: center;
+  gap: #{fluid-clamp(6, 10)};
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    &:nth-child(1) {
+      background: $B-500;
+    }
+
+    &:nth-child(2) {
+      background: #00a998;
+    }
+
+    &:nth-child(3) {
+      background: #cb1175;
+    }
+  }
+}
+// End homepage hero section
+
+.hero-banner {
+  // min-height: $banner-height;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+
+  .hero-banner-wrapper {
+    .home-banner-info {
+      padding-block: #{fluid-clamp(32, 52)} #{fluid-clamp(32, 94)};
+      display: grid;
+      gap: 1rem;
+      align-items: center;
+
+      // @include mq("md", max) {
+      //   padding-top: 32px;
+      // }
+
+      // For less than 992px
+      @include mq("md-lg", min) {
+        grid-template-columns: minmax(0, 524fr) minmax(0, 659fr);
+      }
+    }
+
+    // .banner-information {
+    //   display: none;
+    // }
+  }
+
+  .banner-image {
+    position: relative;
+    aspect-ratio: 659 / 600;
+    // overflow: hidden;
+
+    img {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      object-fit: cover;
+      width: 92%;
+      height: 100%;
+    }
+  }
+
+  .banner-image-tags {
+    .banner-image-tag {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: #{fluid-clamp(6, 9)};
+      background: $N-0;
+      border-radius: 999px;
+      box-shadow: 0px 4.91px 14.73px 0px #0000001f;
+      padding: #{fluid-clamp(6, 12)} #{fluid-clamp(12, 20)};
+      font-size: #{fluid-clamp(12, 18)};
+      line-height: var(--lh-standard);
+      color: $N-900;
+      font-weight: 600;
+
+      &.learn-your-place {
+        top: 55%;
+        left: 7px;
+        &::before {
+          flex-shrink: 0;
+          content: "";
+          display: inline-flex;
+          width: #{fluid-clamp(12, 14)};
+          height: #{fluid-clamp(12, 14)};
+          mask: url(/theme/stablez/pix/icons/ticker-icon.svg) no-repeat;
+          background: $B-500;
+          border-radius: 999px;
+        }
+      }
+
+      &.free-course {
+        bottom: 13.7%;
+        right: 9px;
+
+        &::before {
+          flex-shrink: 0;
+          content: "";
+          display: inline-flex;
+          width: #{fluid-clamp(6, 9)};
+          height: #{fluid-clamp(6, 9)};
+          background: $O-500;
+          border-radius: 999px;
+        }
+      }
+    }
+  }
+
+  // For less than 992px screen
+
+  // @include mq("md-lg", max) {
+  //   &:not(:has(.login-homepage)) {
+  //     background: $B-500;
+  //   }
+
+  //   .banner-image {
+  //     display: none;
+  //   }
+
+  //   .login-card-title,
+  //   .hero-banner-login-card .description {
+  //     color: $N-0;
+  //   }
+  // }
+}
+
+.hero-banner-login-card,
+.stablez-signupform {
+  .site-description {
+    color: $B-500;
+    width: fit-content;
+    padding: #{fluid-clamp(4, 6)} #{fluid-clamp(8, 12)};
+    font-weight: 600;
+    line-height: var(--lh-standard);
+    background: $B-50;
+    border: 1px solid $B-100;
+    border-radius: 999px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 24px;
+    font-size: #{fluid-clamp(12, 14)};
+    @include mq("sm", min) {
+      margin-bottom: 16px;
+      &::before {
+        content: "";
+        flex-shrink: 0;
+        background: $B-500;
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+      }
+    }
+  }
+
+  .login-card-title,
+  .login-heading {
+    margin-bottom: 1rem;
+    font-size: var(--text-5xl);
+    // max-width: 518px;
+    font-weight: 700;
+    line-height: var(--lh-base);
+  }
+
+  .description,
+  .signup-description {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    font-size: var(--text-base);
+    color: $N-600;
+    line-height: var(--lh-standard);
+  }
+}
+
+//  End New Hero Banner
 
 #page.drawers {
-  padding-top: 70px;
+  padding-top: 67px;
   margin-top: unset;
+
+  @include mq(lg, min) {
+    padding-top: 69px;
+  }
 }
 
 [data-region="right-hand-drawer"].drawer {
@@ -233,32 +246,35 @@ $smallBanner-height: 480px;
 // login Form
 
 .hero-banner-login-card {
-  .login-card {
-    h3 {
-      font-size: 28px;
-      line-height: 1.2;
-      font-weight: 600;
-      color: $N-50;
-      margin-bottom: 32px;
-    }
-  }
+  // .login-card {
+  //   h3 {
+  //     font-size: 28px;
+  //     line-height: 1.2;
+  //     font-weight: 600;
+  //     color: $N-50;
+  //     margin-bottom: 32px;
+  //   }
+  // }
 
+  //  Login form
   .login-form {
     label {
-      font-weight: 400;
+      color: $N-900;
+      margin-bottom: 8px;
       font-size: 14px;
-      line-height: 1.4;
-      color: $N-50;
-      margin-bottom: 12px;
+      line-height: var(--lh-standard);
+      font-weight: 600;
     }
 
     input {
-      background: $white;
-      border: 1px solid #c8c6c9;
-      border-radius: 4px;
-      margin-bottom: 24px;
-      padding: 11px 16px;
+      border: 1px solid $N-200;
+      border-radius: 12px;
+      margin-bottom: #{fluid-clamp(16, 32)};
+      padding: #{fluid-clamp(9, 15)} #{fluid-clamp(12, 16)};
+      font-size: var(--text-base);
+      line-height: var(--lh-standard);
       outline: none;
+      background: inherit;
 
       &:focus-visible {
         box-shadow: none;
@@ -266,82 +282,263 @@ $smallBanner-height: 480px;
       }
 
       &#password {
-        margin-bottom: 10px;
+        margin-bottom: 12px;
       }
     }
   }
 
+  .login-form-wrapper {
+    margin-top: #{fluid-clamp(24, 32)};
+
+    @include mq("md-lg", max) {
+      background: $N-0;
+      padding: #{fluid-clamp(16, 24)};
+      border-radius: 1rem;
+    }
+  }
+
   .forget-password {
-    margin-bottom: 32px;
+    margin-bottom: #{fluid-clamp(16, 32)};
 
     a {
       font-weight: 400;
       font-size: 14px;
-      line-height: 1.3;
-      color: $B-20;
+      line-height: var(--lh-standard);
+      color: $B-500;
+      font-weight: 600;
     }
   }
 
   .sign-up-btn {
-    margin-bottom: 32px;
-
-    .btn-primary {
-      padding: 10px;
-      width: 100%;
-      font-weight: 700;
-      font-size: 14px;
-      line-height: 1.4;
-      border-radius: 4px;
-    }
+    margin-bottom: 12px;
   }
 
   .create-account {
-    font-weight: 400;
+    font-size: var(--text-base);
+    line-height: var(--lh-standard);
     display: flex;
     align-items: center;
-    font-size: 14px;
-    line-height: 1.4;
-    color: $N-30;
+    color: $N-600;
     margin-bottom: 0;
 
     .btn-register {
-      color: $B-20;
+      color: $B-500;
+      font-weight: 600;
       padding: 0;
-      margin-left: 5px;
+      margin-left: 6px;
       width: fit-content;
-      font-size: 14px;
-      line-height: 1.4;
     }
   }
 }
 
+// End   For homepage Hero Section
+
+// For Returning landing Hero section
+
+@include mq(sm, min) {
+  .hero-banner:has(.continue-last-course) {
+    position: relative;
+    overflow: hidden;
+    --bg-size: #{fluid-clamp(495, 633)};
+    &:after {
+      content: "";
+      position: absolute;
+      background: url(/theme/stablez/pix/icons/step-round.svg) no-repeat;
+      background-size: cover;
+      width: var(--bg-size);
+      height: var(--bg-size);
+      top: 160px;
+      right: -156px;
+      z-index: 0;
+    }
+  }
+}
+// For Round background end
+
+.hero-banner:has(.continue-last-course) {
+  background: linear-gradient(90deg, #ebf6ff 0%, #ebf6ff 100%);
+
+  .hero-banner-wrapper {
+    padding-block: #{fluid-clamp(24, 64)};
+    position: relative;
+    z-index: 1;
+  }
+
+  .welcome-user {
+    max-width: 653px;
+    margin-bottom: 24px;
+  }
+
+  .welcome-head {
+    margin-bottom: #{fluid-clamp(8, 12)};
+  }
+
+  .welcome-body p {
+    margin-bottom: 24px;
+  }
+
+  .continue-course-wrapper {
+    justify-content: space-between;
+    gap: #{fluid-clamp(12, 40)};
+    align-items: center;
+
+    @include mq(sm, max) {
+      flex-direction: column;
+      align-items: start;
+    }
+  }
+  .course-info {
+    flex: 1;
+    width: 100%;
+  }
+
+  @include mq(sm, max) {
+    .resume-course-btn-wrapper {
+      width: 100%;
+    }
+  }
+
+  .last-access-courses {
+    background: $N-0;
+    padding: #{fluid-clamp(16, 32)};
+    border-radius: 1rem;
+
+    .course-title h3 {
+      font-size: var(--text-xl);
+      line-height: var(--lh-standard);
+      font-weight: 600;
+      color: $B-500;
+      margin-bottom: 4px;
+    }
+
+    .progress-text p,
+    .course-resume-info {
+      font-size: var(--text-base);
+      color: $N-900 !important;
+      font-weight: 600;
+      line-height: var(--lh-standard);
+      margin-bottom: #{fluid-clamp(12, 16)};
+    }
+  }
+}
+
+// End  Returning landing Hero section
+
+// Common heading class
+.login-homepage {
+  .welcome-head {
+    font-size: var(--text-4xl);
+    line-height: var(--lh-base);
+    font-weight: 700;
+    color: $N-900;
+  }
+  .welcome-body p {
+    color: $N-600;
+    font-weight: 600;
+    line-height: var(--lh-standard);
+  }
+}
+
+//  If there is no Courses enroll hero section
+
+.hero-banner:has(.user-landing-no-courses) {
+  .hero-banner-wrapper {
+    padding-block: #{fluid-clamp(24, 40)};
+  }
+}
+
+.user-landing-no-courses {
+  .welcome-user {
+    margin-bottom: #{fluid-clamp(24, 40)};
+  }
+  .welcome-head {
+    margin-bottom: 4px;
+  }
+  .welcome-body p {
+    margin-bottom: 0;
+  }
+
+  .empty-courses-list {
+    background: $N-0;
+    padding: #{fluid-clamp(24, 48)};
+    border-radius: 20px;
+    border: 1px solid $N-100;
+    @include mq(sm, max) {
+      border-radius: 16px;
+    }
+  }
+
+  .empty-courses-list-wrapper {
+    // max-width: 422px;
+    // margin-inline: auto;
+    text-align: center;
+  }
+
+  .empty-courses-icon {
+    display: flex;
+    margin-bottom: #{fluid-clamp(16, 24)};
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-inline: auto;
+    background: $B-50;
+    border-radius: 1rem;
+    max-width: 320px;
+    border-radius: 1rem;
+    padding: #{fluid-clamp(36, 48)};
+
+    img {
+      width: #{fluid-clamp(48, 64)};
+    }
+    @include mq(sm, max) {
+      border-radius: 0.75rem;
+    }
+  }
+
+  .empty-courses-title {
+    font-size: #{fluid-clamp(16, 20)};
+    line-height: var(--lh-base);
+    font-weight: 700;
+    color: $N-900;
+    margin-bottom: 8px;
+
+    @include mq(sm, max) {
+      font-weight: 600;
+    }
+  }
+
+  .empty-courses-desc {
+    font-size: var(--text-sm);
+    line-height: var(--lh-standard);
+    color: $N-600;
+    margin-bottom: #{fluid-clamp(16, 24)};
+  }
+}
+
+//  End If there is no Courses enroll hero section
+
 // Other Page Hero section
 
-.stablez-header {
-  // background: linear-gradient(131.75deg, #2460b9 0%, #00367a 99.48%);
-  background: $headerbgcolor;
-  margin: 0px !important;
-  padding-block: 98px !important;
-  padding-inline: 16px !important;
-  position: relative;
-  color: $white;
-
-  &:after {
-    content: "";
-    position: absolute;
-    background: url(/theme/stablez/pix/icons/oval-base.svg) no-repeat;
-    background-size: cover;
-    width: 345px;
-    height: 100%;
-    top: 0;
-    right: 0;
-    z-index: 0;
+//  For course listing page
+body#page-course-index-category {
+  .stablez-header .content-stablez-header {
+    padding: 0;
+    color: $N-900;
+    background: transparent;
   }
+}
+
+.stablez-header {
+  margin: 0px !important;
+  position: relative;
+  color: $N-0;
 
   .content-stablez-header {
     position: relative;
+    padding-block: #{fluid-clamp(20, 72)};
     z-index: 2;
     color: $white;
+    background: $B-700;
 
     button,
     a:not(.block-add, .action-menu-trigger .menu-action),
@@ -394,28 +591,45 @@ $smallBanner-height: 480px;
   //     background: $white;
   //   }
 
+  // breadcrumb styling
+  .breadcrumb-wrap {
+    padding-block: 12px;
+    color: $N-600;
+
+    &:not(:has(.stablez-nav-breadcrumb)) {
+      padding-block: 0;
+    }
+  }
+
   .stablez-nav-breadcrumb {
     .breadcrumb-item {
-      color: $white;
-      margin: 4px 4px 4px 0;
-      font-size: 14px;
-      line-height: 20px;
+      color: $N-600;
+      // margin-right: 4px;
+      font-size: var(--text-sm);
+      line-height: var(--lh-standard);
       position: relative;
-      font-weight: 700;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: #{fluid-clamp(6, 8)};
+      padding-left: 0;
 
       a {
-        color: $white;
+        color: $B-500;
       }
 
       &:not(:first-child)::before {
-        content: "";
-        position: absolute;
+        content: ">";
+        position: relative;
+        top: 1px;
+        // position: absolute;
         display: block;
-        background: url(/theme/stablez/pix/icons/chevron-right.svg) no-repeat;
-        width: 5px;
-        height: 9px;
-        top: 7px;
-        left: -1px;
+        // mask: url(/theme/stablez/pix/icons/chevron-right.svg) no-repeat;
+        // background: #9ca3af;
+        // width: 5px;
+        // height: 9px;
+        // top: 7px;
+        // left: -1px;
         padding: 0;
       }
     }
@@ -425,13 +639,152 @@ $smallBanner-height: 480px;
     margin-bottom: 0 !important;
     padding-block: 0;
     flex-wrap: wrap;
+    gap: #{fluid-clamp(6, 8)};
   }
 
   .page-header-headings h1 {
-    font-size: 57px;
+    font-size: var(--text-4xl);
     font-weight: 700;
-    line-height: 1.1;
+    line-height: var(--lh-base);
+    color: $N-50;
     margin-bottom: 0;
+  }
+
+  .course-summary p {
+    margin-bottom: #{fluid-clamp(20, 28)};
+  }
+
+  .course-custom-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: #{fluid-clamp(8, 16)};
+    margin-bottom: #{fluid-clamp(20, 28)};
+
+    .custom-field {
+      background: #ffffff1a;
+      border: 1px solid #ffffff33;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: var(--text-sm);
+      line-height: var(--lh-standard);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      &::before {
+        content: "";
+        display: inline-flex;
+        width: #{fluid-clamp(12, 16)};
+        height: #{fluid-clamp(12, 16)};
+
+        background: $white;
+      }
+
+      &--total_topics::before {
+        mask: url(/theme/stablez/pix/icons/topics.svg) no-repeat;
+      }
+
+      &--total_lessons::before {
+        mask: url(/theme/stablez/pix/icons/lesson.svg) no-repeat;
+      }
+
+      &--total_test::before {
+        mask: url(/theme/stablez/pix/icons/short-tests.svg) no-repeat;
+      }
+
+      &--duration::before {
+        mask: url(/theme/stablez/pix/icons/calender.svg) no-repeat;
+      }
+      &--skill_level::before {
+        mask: url(/theme/stablez/pix/icons/level.svg) no-repeat;
+      }
+    }
+  }
+
+  .user-course-progress-wrap {
+    display: flex;
+    column-gap: 16px;
+    row-gap: 20px;
+    flex-wrap: wrap;
+    p {
+      margin-bottom: 0;
+    }
+  }
+
+  .user-course-progress {
+    max-width: 555px;
+    width: 100%;
+
+    .progress {
+      background: #ffffff1a;
+
+      @include mq(sm, min) {
+        height: 10px;
+      }
+    }
+
+    .progress-percentage {
+      font-weight: 600;
+      font-size: var(--text-sm);
+      line-height: var(--lh-standard);
+      margin-bottom: #{fluid-clamp(12, 16)};
+    }
+
+    .progress-bar {
+      background-color: $B-200;
+    }
+  }
+
+  .block-stablez-btn-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: #{fluid-clamp(10, 16)};
+  }
+}
+
+.block-stablez-btn-wrapper {
+  .btn-resume-course {
+    font-size: var(--text-base);
+    padding: 12px #{fluid-clamp(16, 36)};
+    background-color: $B-50;
+
+    &.btn:not(.block-add, .action-menu-trigger .menu-action) {
+      color: $B-500 !important;
+    }
+
+    &:hover {
+      background-color: $B-100;
+    }
+  }
+
+  .btn-view-grades {
+    border: 2px solid $N-0;
+    color: $N-0;
+    font-size: var(--text-base);
+    border-radius: 999px;
+    background: transparent;
+    padding: 12px #{fluid-clamp(16, 36)};
+    font-weight: 600;
+    line-height: var(--lh-standard);
+    transition: all 0.3s ease;
+
+    &:hover {
+      background-color: $O-400;
+      border-color: $O-400;
+    }
+  }
+
+  @include mq(xs, max) {
+    width: 100%;
+    .resume-course-btn-wrapper,
+    .view-grades-btn-wrapper {
+      flex: 1 0 auto;
+    }
+    .btn-view-grades,
+    .btn-resume-course {
+      width: 100%;
+    }
   }
 }
 
@@ -455,8 +808,6 @@ $smallBanner-height: 480px;
   margin-top: 24px;
 }
 
-
-
 .stablez-header-btn-group {
   gap: 12px;
 
@@ -466,18 +817,14 @@ $smallBanner-height: 480px;
 }
 
 @include mq(md, max) {
-  #page.drawers {
-    padding-top: 43px;
-  }
+  // .stablez-header {
+  //   padding-block: 72px !important;
+  // }
 
-  .stablez-header {
-    padding-block: 72px !important;
-  }
-
-  .stablez-header .page-header-headings h1 {
-    font-size: 40px;
-    line-height: 1.2;
-  }
+  // .stablez-header .page-header-headings h1 {
+  //   font-size: 40px;
+  //   line-height: 1.2;
+  // }
 
   .stablez-header .stablez-nav-breadcrumb .breadcrumb-item {
     padding-block: 0;

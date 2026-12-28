@@ -1,0 +1,49 @@
+// tag Styling
+.blue-tag {
+  color: $N-0;
+  background: $B-500;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: var(--lh-standard);
+  width: fit-content;
+  padding: 4px #{fluid-clamp(8, 10)};
+  margin-bottom: #{fluid-clamp(12, 16)};
+
+  @include mq(sm, max) {
+    font-weight: 600;
+    border-radius: 4px;
+  }
+}
+
+//  Progress Bar
+
+.progress-text-wrapper {
+  display: flex;
+  justify-content: space-between;
+  gap: #{fluid-clamp(8, 16)};
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+
+  .progress-text {
+    font-size: var(--text-sm);
+    line-height: var(--lh-standard);
+    font-weight: 600;
+    color: $N-600;
+    margin-bottom: 0;
+  }
+
+  .progress-percentage {
+    color: $B-500;
+  }
+}
+
+//  Progress-bar
+
+.progress {
+  height: 8px;
+  background: $N-100;
+
+  .progress-bar {
+    background-color: $B-500;
+  }
+}

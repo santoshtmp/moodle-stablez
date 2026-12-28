@@ -406,4 +406,31 @@ class stablezhelpers {
             debugging('webp mimetype registration skipped: ' . $e->getMessage(), DEBUG_DEVELOPER);
         }
     }
+
+    /**
+     * Get tag lines from the provided string.
+     *
+     * @param string $tag_lines The tag lines as a string, each line containing title, class, and icon separated by '|'.
+     * @return array An array of associative arrays containing 'title', 'class', and 'icon' for each tag.
+     */
+    public static function get_tag_line_list($tag_lines) {
+        $tags = [];
+        if (!empty($tag_lines)) {
+            $lines = explode("\n", $tag_lines);
+            foreach ($lines as $line) {
+                $line = trim($line);
+                if ($line === '') {
+                    continue;
+                }
+
+                [$title, $class, $icon] = array_pad(array_map('trim', explode('|', $line, 3)), 3, '');
+                $tags[] = [
+                    'title' => format_string($title),
+                    'class' => $class,
+                    'icon' => $icon,
+                ];
+            }
+        }
+        return $tags;
+    }
 }

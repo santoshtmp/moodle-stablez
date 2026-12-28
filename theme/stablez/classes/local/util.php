@@ -21,6 +21,7 @@
 
 namespace theme_stablez\local;
 
+use local_stablezhelpers\datarepository\usermeta_datarepository;
 use local_stablezhelpers\local\service\course_service;
 use local_stablezhelpers\local\service\enrol_services;
 use local_stablezhelpers\local\stablezhelpers;
@@ -31,52 +32,113 @@ defined('MOODLE_INTERNAL') || die();
  * Class to get some util info in Moodle.
  *
  * @package    theme_stablez
+ * @copyright  2025 https://santoshmagar.com.np/
+ * @author     santoshtmp7
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class util {
-
-
+    /**
+     * 
+     */
     public static function get_continue_last_courses() {
-        return '';
+        global $OUTPUT, $SITE, $USER, $DB;
 
-        global $OUTPUT, $USER, $DB;
-        $templatename = "theme_stablez/parts/continue-last-courses";
-        $user_lastaccess = $DB->get_records('user_lastaccess', array('userid' => $USER->id), $sort = 'timeaccess desc', $fields = '*', $limitfrom = 0, $limitnum = 2);
-        $lastaccess_courses = [];
-        foreach ($user_lastaccess as $lastaccess) {
-            $courseid = $lastaccess->courseid;
+        $courses = enrol_get_users_courses($USER->id);
 
-            if ($DB->record_exists('course', ['id' => $courseid])) {
-                $course = get_course($courseid);
+        if (empty($courses)) {
+            // User has no enrolled courses.
+            $templatename = "theme_stablez/parts/homepage/first-user-landing";
 
-                $coursecategories = $DB->get_record('course_categories', ['id' => $course->category]);
+            $stringparams = (object) [
+                'sitename' => $SITE->fullname,
+                'username' => fullname($USER),
+            ];
 
-                $courseInfo = [
-                    'id' => $course->id,
-                    'shortname' => $course->shortname,
-                    'fullname' => format_string($course->fullname),
-                    'category' => $course->category,
-                    'categoryname' =>  $coursecategories ? format_string($coursecategories->name) : '',
-                    'course_url' => stablezhelpers::get_moodle_url('/course/view.php', ['id' => $course->id], true),
-                    'course_image_url' => course_service::get_course_image($course, true),
-                    'category_url' => stablezhelpers::get_moodle_url('/course/index.php', ['categoryid' => $course->category], true),
-                    'is_enrolled' => enrol_services::is_enrolled($USER->id, $course->id) ?? false,
-                    'progress' => course_service::get_course_completion_progress($course, $USER->id),
-                ];
+            $templatecontext = [
+                'user' => $USER,
+                'welcome_to_site_user' => get_string('welcome_to_site_user', 'theme_stablez', $stringparams),
+                'courses_url' => stablezhelpers::get_moodle_url('/course/index.php', [], true),
+            ];
+            return $OUTPUT->render_from_template($templatename, $templatecontext);
+        } else {
+            // User has enrolled courses, get the last accessed courses.
 
-                $lastaccess_courses[] = $courseInfo;
+            $templatename = "theme_stablez/parts/continue-last-courses";
+            $sql = "SELECT ula.*
+                    FROM {user_lastaccess} ula
+                    JOIN {enrol} e ON e.courseid = ula.courseid
+                    JOIN {user_enrolments} ue ON ue.enrolid = e.id
+                    WHERE ula.userid = :userid
+                    AND ue.userid = :userid2
+                    AND ue.status = :userstatus
+                    AND e.status = :enrolstatus
+                ORDER BY ula.timeaccess DESC";
+
+            $params = [
+                'userid' => $USER->id,
+                'userid2' => $USER->id,
+                'userstatus' => ENROL_USER_ACTIVE,
+                'enrolstatus' => ENROL_INSTANCE_ENABLED,
+            ];
+            $user_lastaccess = $DB->get_records_sql($sql, $params, 0, 2);
+            $lastaccess_courses = [];
+            foreach ($user_lastaccess as $lastaccess) {
+                $courseid = $lastaccess->courseid;
+
+                if ($DB->record_exists('course', ['id' => $courseid])) {
+                    $course = get_course($courseid);
+
+                    $coursecategories = $DB->get_record('course_categories', ['id' => $course->category]);
+
+                    $is_enrolled = enrol_services::is_enrolled($USER->id, $course->id) ?? false;
+                    $resume_course_url = '';
+                    $current_cm_name = '';
+                    $current_cm_section_name = '';
+                    if ($is_enrolled) {
+                        $resume_course = course_service::get_resume_course($course, $USER);
+                        if ($resume_course && isset($resume_course['resume_course_url'])) {
+                            $resume_course_url = $resume_course['resume_course_url'];
+                            $current_cm_name = $resume_course['cmname'];
+                            $current_cm_section_name = get_section_name(
+                                $course,
+                                $resume_course['cmsectionnum']
+                            );
+                        } else {
+                            $resume_course_url = stablezhelpers::get_moodle_url('/course/view.php', ['id' => $course->id], true);
+                        }
+                    }
+
+                    $courseInfo = [
+                        'id' => $course->id,
+                        'shortname' => $course->shortname,
+                        'fullname' => format_string($course->fullname),
+                        'category' => $course->category,
+                        'categoryname' => $coursecategories ? format_string($coursecategories->name) : '',
+                        'course_url' => stablezhelpers::get_moodle_url('/course/view.php', ['id' => $course->id], true),
+                        'course_image_url' => course_service::get_course_image($course, true),
+                        'category_url' => stablezhelpers::get_moodle_url('/course/index.php', ['categoryid' => $course->category], true),
+                        'is_enrolled' => $is_enrolled,
+                        'progress' => course_service::get_course_completion_progress($course, $USER->id),
+                        'resume_course_url' => $resume_course_url,
+                        'current_cm_name' => $current_cm_name,
+                        'current_cm_section_name' => $current_cm_section_name,
+                    ];
+
+                    $lastaccess_courses[] = $courseInfo;
+                }
+
+                if (count($lastaccess_courses) >= 1) {
+                    break;
+                }
             }
 
-            if (count($lastaccess_courses) >= 2) {
-                break;
-            }
+            $templatecontext = [
+                'user' => $USER,
+                'lastaccess_courses' => $lastaccess_courses,
+                'is_lastaccess_courses' => !empty($lastaccess_courses),
+            ];
+
+            return $OUTPUT->render_from_template($templatename, $templatecontext);
         }
-
-        $templatecontext = [
-            'user' => $USER,
-            'lastaccess_courses' => $lastaccess_courses,
-        ];
-
-        return $OUTPUT->render_from_template($templatename, $templatecontext);
     }
 }

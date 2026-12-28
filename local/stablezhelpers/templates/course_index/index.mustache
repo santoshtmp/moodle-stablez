@@ -51,8 +51,24 @@
         ]
     }
 }}
-
 <div id="local-stablezhelpers-course-index" class="courseindex" data-courseid="{{courseid}}">
+    <div class="chapter-menu">
+        <div class="chapter-title">
+            <span>{{coursename}}</span>
+        </div>
+    </div>
+
+    {{#addcompletionprogressbar}}
+    <div class="completion-progress-bar user-course-progress">
+        <p class="progress-percentage">{{#str}} overall_progress, theme_stablez {{/str}} {{course_percentage}}%</p>
+        <div class="progress">
+            <div class="progress-bar bar" data-progress="{{course_percentage}}" aria-valuemin="0"
+                aria-valuemax="100" style="width: {{course_percentage}}%;">
+            </div>
+        </div>
+    </div>
+    {{/addcompletionprogressbar}}
+
     <div class="courseindex-content">
         {{#sections}}
             {{> local_stablezhelpers/course_index/section }}

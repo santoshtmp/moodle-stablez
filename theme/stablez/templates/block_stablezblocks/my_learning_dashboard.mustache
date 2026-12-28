@@ -1,0 +1,93 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template block_stablezblocks/my_learning_dashboard
+}}
+
+<div {{#block_stablez_id}}id="block-stablez-{{block_stablez_id}}" {{/block_stablez_id}}
+    class="block-stablez-my_learning_dashboard px-3"
+    {{#block_type}}block_type="{{block_type}}"{{/block_type}}
+    >
+   
+    <div class="welcome-user">
+        <h2 class="welcome-head">{{#str}}welcome_back_head,theme_stablez{{/str}}, <span> {{user.firstname}}</span> </h2>
+    </div>   
+
+    <div class="stats-row">
+        <div class="stat-card course_enrolled">
+            <div class="stat-icon">
+                <img src="{{{config.wwwroot}}}/theme/stablez/pix/icons/learning-book-open.svg" alt="open book">
+            </div>
+            <div class="stat-label">{{#str}}course_enrolled,theme_stablez{{/str}}</div>
+            <div class="stat-value">{{countenrollcourses}}</div>
+        </div>
+        <div class="stat-card course_in_progress">
+            <div class="stat-icon">
+                <img src="{{{config.wwwroot}}}/theme/stablez/pix/icons/clock.svg" alt="open book">
+            </div>
+            <div class="stat-label">{{#str}}course_in_progress,theme_stablez{{/str}}</div>
+            <div class="stat-value">{{countnotcompletedcourses}}</div>
+        </div>
+        <div class="stat-card course_completed">
+            <div class="stat-icon">
+                <img src="{{{config.wwwroot}}}/theme/stablez/pix/icons/check-circle-blue.svg" alt="open book">
+            </div>
+            <div class="stat-label">{{#str}}course_completed,theme_stablez{{/str}}</div>
+            <div class="stat-value">{{countcompletedcourses}}</div>
+        </div>
+        <div class="stat-card certificates_earned">
+            <div class="stat-icon">
+                <img src="{{{config.wwwroot}}}/theme/stablez/pix/icons/certificate-blue.svg" alt="open book">
+            </div>
+            <div class="stat-label">{{#str}}certificates_earned,theme_stablez{{/str}}</div>
+            <div class="stat-value">{{countcertificatesearned}}</div>
+        </div>
+    </div>
+
+    <div class="stats-header">
+        <div class="stat-header active" data-tab="in-progress">{{#str}}in_progress,theme_stablez{{/str}} ({{countnotcompletedcourses}})</div>
+        <div class="stat-header" data-tab="completed">{{#str}}completed{{/str}} ({{countcompletedcourses}})</div>
+        <div class="stat-header" data-tab="certificates">{{#str}}certificates,theme_stablez{{/str}} ({{countcertificatesearned}})</div>
+    </div>
+  
+    <div class="status-content">
+        <div id="tab-in-progress"  class="in-progress-courses-content active">
+            <div class="title">{{#str}}continue_title,theme_stablez{{/str}}</div>
+                 <div class="continue-course-card-wrapper">
+            {{#notcompletedcourses}}
+                {{> theme_stablez/parts/course/continue-course-card}}
+            {{/notcompletedcourses}}
+        </div>
+        </div>
+       
+        <div id="tab-completed" class="completed-courses-content">
+            <div class="title">{{#str}}completed{{/str}}</div>
+            <div class="continue-course-card-wrapper">
+            {{#completedcourses}}
+                {{> theme_stablez/parts/course/continue-course-card}}
+            {{/completedcourses}}
+            </div>
+        </div>
+
+        <div id="tab-certificates" class="certificate-content">
+            <div class="title">{{#str}}mycertificates,customcert{{/str}}</div>
+            <div class="description">{{#str}}mycertificatesdescription,customcert{{/str}}</div>
+            {{{certificatesearned}}}
+        </div>
+    </div>
+
+</div>

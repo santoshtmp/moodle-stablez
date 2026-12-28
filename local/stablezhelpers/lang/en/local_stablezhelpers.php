@@ -118,6 +118,8 @@ $string['faq_category'] = 'FAQ category';
 $string['faq_content'] = 'FAQ content';
 $string['search_faq_category'] = 'Search FAQ categories';
 $string['image_filemanager'] = 'Image File Manager';
+$string['tag_lists'] = 'Tag lists';
+$string['tag_lists_help'] = 'Enter one tag per line in the format: title|class|icon path. For example: Completely Free|completely-free|/theme/stablez/pix/icon/completely-free.svg';
 $string['designation'] = 'Designation';
 $string['backtosubmissions'] = 'Back to submissions';
 $string['cleanup_task'] = 'Clean up expired data';
@@ -220,3 +222,19 @@ $string['privacy:metadata:local_stablezhelpers_contactform:message'] = 'The mess
 $string['privacy:metadata:local_stablezhelpers_contactform:other'] = 'Other information provided in the Contact Us form.';
 $string['privacy:metadata:local_stablezhelpers_contactform:timecreated'] = 'The time when the Contact Us submission was created.';
 $string['privacy:metadata:local_stablezhelpers_contactform:timemodified'] = 'The time when the Contact Us submission was last modified.';
+
+// form 
+$string['ctabuttons'] = 'CTA Buttons';
+$string['ctalabel'] = 'CTA Label';
+$string['ctaurl'] = 'CTA URL';
+$string['ctastyle'] = 'CTA Style';
+$string['addmorectabuttons'] = 'Add CTA button';
+$string['deletecta'] = 'Delete CTA button';
+
+$string['repeatedcontent'] = 'Content items';
+$string['itemtitle'] = 'Title';
+$string['itemsubtitle'] = 'Sub title';
+$string['itemdesc'] = 'Description';
+$string['itemimage'] = 'Image';
+$string['deleteitem'] = 'Delete';
+$string['addmoreitems'] = 'Add more items';

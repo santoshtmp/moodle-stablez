@@ -1,0 +1,99 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_stablez/parts/homepage/banner-content-info
+}}
+
+<div class="home-banner-info">
+
+    <div class="banner-wrapper">
+        {{>theme_stablez/parts/content-edit-button}}  
+        <div class="banner-content-wrapper">
+            <div class="banner-information relative z-10">
+                {{#banner_title_1}}
+                    <div class="tagline banner-tagline">
+                        {{{banner_title_1}}}
+                    </div>
+                {{/banner_title_1}}
+                {{#banner_subtitle_1}}
+                    <div class="banner-title">
+                        {{{banner_subtitle_1}}}
+                    </div>
+                {{/banner_subtitle_1}}
+
+                {{#banner_description_1}}
+                <div class="banner-description">
+                    {{{banner_description_1}}}
+                </div>
+                {{/banner_description_1}}
+                
+                {{#banner_cta_count}}
+                <div class="hero-banner-cta d-flex flex-column flex-sm-row">
+                    {{#banner_cta}}
+                    {{#label}}
+                    <a href="{{{link}}}" class="btn banner-cta-btn btn-{{type}}"> 
+                        {{{label}}} 
+                    </a>
+                    {{/label}}
+                    {{/banner_cta}}
+                </div>
+                {{/banner_cta_count}}
+
+                {{#banner_tagline_1}}
+                    <div class="banner-tag-info">
+                <div class="indicator-dots">
+                    <div class="dot dot-1"></div>
+                    <div class="dot dot-2"></div>
+                    <div class="dot dot-3"></div>
+                </div>
+                        <span>   {{{banner_tagline_1}}} </span>
+                    </div>
+                {{/banner_tagline_1}}
+
+            </div>
+            {{#hero_banner_login_card}}
+            <div class="hero-banner-login-card">
+                {{>theme_stablez/parts/login-card}}
+            </div>
+            {{/hero_banner_login_card}}
+            
+        </div>
+    </div>
+
+    <div class="banner-image">
+        {{#banner_image_1}}
+            <img src="{{banner_image_1}}" alt="banner-image">
+        {{/banner_image_1}}
+        {{^banner_image_1}}
+            <img src="{{{ config.wwwroot }}}/theme/stablez/pix/images/background.webp" alt="banner-image">
+        {{/banner_image_1}}
+
+        {{#is_banner_image_tags_1}}
+        <div class="banner-image-tags">
+            {{#banner_image_tags_1}}
+                <div class="banner-image-tag {{class}}">
+                    {{#icon}}
+                    <img src="{{icon}}" alt="Icon for {{title}}" class="banner-image-tag-icon" />
+                    {{/icon}}
+                    <span class="banner-image-tag-text">{{title}}</span>
+                </div>
+            {{/banner_image_tags_1}}
+        </div>
+        {{/is_banner_image_tags_1}}
+
+    </div>
+</div>

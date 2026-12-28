@@ -249,5 +249,37 @@ function xmldb_local_stablezhelpers_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, $newversion, 'local', 'stablezhelpers');
     }
 
+    $newversion = 2026092001;
+    if ($oldversion < $newversion) {
+
+        $table = new xmldb_table('local_stablezhelpers_content');
+
+        // Define the old unique key on shortname alone.
+        $key = new xmldb_key('shortname_uniq', XMLDB_KEY_UNIQUE, ['shortname']);
+
+        // Launch drop key shortname_uniq.
+        // Moodle drops the unique key by first checking if the underlying
+        // index exists, since unique keys are implemented as indexes.
+        $dbman->drop_key($table, $key);
+
+        // Define the new composite unique key on (contenttype, shortname).
+        $key = new xmldb_key('contenttype_shortname_uniq', XMLDB_KEY_UNIQUE, ['contenttype', 'shortname']);
+
+        // Launch add key contenttype_shortname_uniq.
+        $dbman->add_key($table, $key);
+
+
+        // Define field subtitle to be added to local_stablezhelpers_content.
+        $field = new xmldb_field('subtitle', XMLDB_TYPE_CHAR, '255', null, null, null, null, 'title');
+
+        // Conditionally launch add field subtitle.
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+
+        // Stablezhelpers savepoint reached.
+        upgrade_plugin_savepoint(true, $newversion, 'local', 'stablezhelpers');
+    }
+
     return true;
 }

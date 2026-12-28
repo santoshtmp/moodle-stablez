@@ -31,19 +31,19 @@ defined('MOODLE_INTERNAL') || die();
 $plugin->component = 'theme_stablez';
 
 // This is the version of the plugin.
-$plugin->version   = 2026082900;
+$plugin->version   = 2026122100;
 
 // This is the named version.
-$plugin->release = '5.2.0';
+$plugin->release = '5.3.0';
 
 // This is a stable release.
 $plugin->maturity = MATURITY_STABLE;
 
 // This is the version of Moodle this plugin requires.
-$plugin->requires  = 2024100713;
+$plugin->requires  = 2025041400;
 
 // This is the release of Moodle this plugin requires.
-// $plugin->supported = [404, 502];
+// $plugin->supported = [500, 503];
 
 // // This is a list of plugins, this plugin depends on (and their versions).
 $plugin->dependencies = [

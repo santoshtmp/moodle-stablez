@@ -1,5 +1,5 @@
 // This is defined in theme settings
-// $primary: #2f5d88; 
+// $primary: #2f5d88;
 // $primary-btn: #f58466;
 // $primary-btn-hover: #e36b4d;
 // $secondary-btn: #c50733;
@@ -10,13 +10,67 @@ $tertiary: #e67e23; //M-30
 $black: #1b1b1d; //N-50
 $white: #ffffff; //N-0
 
+$B-0: #e5e7eb;
+
+// Green
+
+$G-50: #f2fdfa;
+$G-100: #b8f0e1;
+$G-200: #3ed0b3;
+$G-300: #19a086;
+$G-400: #07745f;
+$G-500: #005242;
+$G-600: #004b3c;
+$G-700: #003a2f;
+$G-800: #002d24;
+$G-900: #00221c;
+
 // Blue
-$B-0: #ebf0ff;
+
+$B-50: #e6eef5;
+$B-100: #b0cae0;
+$B-200: #8ab0d1;
+$B-300: #548cbb;
+$B-400: #3376ae;
+$B-500: #00549a;
+$B-600: #004c8c;
+$B-700: #003c6d;
+$B-800: #002e55;
+$B-900: #002341;
+
+// Orange
+$O-50: #fcf3ec;
+$O-100: #f7dbc3;
+$O-200: #f3c9a5;
+$O-300: #eeb17c;
+$O-400: #eaa163;
+$O-500: #e58a3c;
+$O-600: #d07e37;
+$O-700: #a3622b;
+$O-800: #7e4c21;
+$O-900: #603a19;
+
+//Neutral
+$N-0: #ffffff;
+$N-50: #f6f6f6;
+$N-100: #e2e2e2;
+$N-200: #cdcdcd;
+$N-300: #b9b9b9;
+$N-400: #a4a4a4;
+$N-500: #909090;
+$N-600: #7c7c7c;
+$N-700: #676767;
+$N-800: #535353;
+$N-900: #1c1c1c;
+
+//  remove this latter
+
+// Blue
+// $B-0: #ebf0ff;
 $B-10: #81abfb;
 $B-20: #2460b9;
 $B-30: #00367a;
 $B-40: #012757; //primary
-$B-50: #01152e;
 
 //Red
 $R-0: #ffeceb;
@@ -35,9 +89,7 @@ $M-40: #954a00;
 $M-50: #502500;
 
 //Neutral
-$N-0: #ffffff; //white
 $N-10: #f8f8fc;
 $N-20: #c8c6c9;
 $N-30: #5f5f63;
 $N-40: #2f3034;
-$N-50: #1b1b1d; //black

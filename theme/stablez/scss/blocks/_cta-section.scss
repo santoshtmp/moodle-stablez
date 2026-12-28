@@ -1,0 +1,25 @@
+.block-region .block.stablez-block:has(.cta-sections) {
+  background: $O-50;
+}
+
+.cta-container {
+  padding-block: #{fluid-clamp(24, 64)};
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+}
+
+// .tagline.cta-section-tagline {
+//   // color: $O-500;
+// }
+
+.cta-section-desc p {
+  margin-bottom: 0;
+}
+
+.cta-section-btn {
+  display: flex;
+  gap: 1rem;
+}
