@@ -26,6 +26,9 @@ namespace theme_stablez\output;
 defined('MOODLE_INTERNAL') || die;
 
 use core_block\output\block_contents;
+use local_stablezhelpers\datarepository\usermeta_datarepository;
+use local_stablezhelpers\local\service\course_service;
+use local_stablezhelpers\local\service\enrol_services;
 use moodle_url;
 use stdClass;
 use theme_stablez\local\service\theme_settings_service;
@@ -131,6 +134,9 @@ class core_renderer extends \theme_boost\output\core_renderer {
 		$header->pageheadingbutton = $this->page_heading_button();
 		$header->courseheader = $this->course_header();
 		$header->headeractions = $this->page->get_header_actions();
+		if (method_exists($this->page, 'get_header_extras')) {
+			$header->headerextras = $this->page->get_header_extras();
+		}
 		if (!empty($pagetype) && !empty($homepagetype) && $pagetype == $homepagetype) {
 			$header->welcomemessage = \core_user::welcome_message();
 		}
@@ -143,22 +149,32 @@ class core_renderer extends \theme_boost\output\core_renderer {
 
 		if ($pagelayout == 'course') {
 			// Course enrollment and progress.
-			// $header->is_enrolled = false;
-			// $header->course_percentage = 0;
-			// if (!empty($COURSE->id) && $COURSE->id != SITEID) {
-			// 	/** @var \context $coursecontext Course context instance. */
-			// 	$coursecontext = \context_course::instance($COURSE->id);
-			// 	$header->is_enrolled = is_enrolled($coursecontext, $USER->id);
-			// 	if ($header->is_enrolled) {
-			// 		$header->course_percentage = course_service::get_course_completion_progress(
-			// 			$COURSE,
-			// 			$USER->id
-			// 		);
-			// 	}
-			// }
+			$header->pagelayout_course = true;
+			$header->is_enrolled = false;
+			$header->course_percentage = 0;
+			if (!empty($COURSE->id) && $COURSE->id != SITEID) {
+				/** @var \context $coursecontext Course context instance. */
+				$coursecontext = \context_course::instance($COURSE->id);
+				$header->is_enrolled = is_enrolled($coursecontext, $USER->id);
+				if ($header->is_enrolled) {
+					// Get the course completion percentage for the user in the current course.
+					$header->course_percentage = course_service::get_course_completion_progress(
+						$COURSE,
+						$USER->id
+					);
+					// Get the resume course URL if the user has a saved course module to resume.
+					$resume_course = course_service::get_resume_course($COURSE, $USER);
+					if ($resume_course && isset($resume_course['resume_course_url'])) {
+						$header->resume_course_url = $resume_course['resume_course_url'];
+					}
+				} else {
+					// $header->enrol_url = enrol_services::get_enrol_url($COURSE, $USER);
+				}
+			}
 
-			// // Get course custom fields metadata for the current course and add it to the header context.
-			// $header->course_customfields = course_service::get_course_customfields($COURSE->id, "key_array");
+			// Get course custom fields metadata for the current course and add it to the header context.
+			$header->course_customfields = course_service::get_course_customfields($COURSE->id, "key_array");
+			$header->course_formatted_summary = course_service::get_course_formatted_summary($this->page->course);
 		}
 		return $this->render_from_template('core/full_header', $header);
 	}

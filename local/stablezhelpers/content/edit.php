@@ -25,7 +25,6 @@
 
 use core\exception\moodle_exception;
 use local_stablezhelpers\datarepository\content_datarepository;
-use local_stablezhelpers\form\pagecontent_edit_form;
 use local_stablezhelpers\content\page_manager;
 
 /**
@@ -42,13 +41,13 @@ defined('MOODLE_INTERNAL') || die();
  * ========================================================
  */
 // Get URL parameters.
-$type = required_param('type', PARAM_ALPHANUMEXT); // Content type: page, faq, testimonial, etc.
+$type = required_param('type', PARAM_ALPHANUMEXT); // Content type: page, block, faq, testimonial, etc.
 $id = optional_param('id', 0, PARAM_INT);
 $returnurl = optional_param('returnurl', '', PARAM_URL);
 $action = optional_param('action', '', PARAM_ALPHA);
 $action = $action ? $action : ($id ? 'edit' : 'add');
 if (empty($returnurl)) {
-    $returnurl = page_manager::get_listing_page_url();
+    $returnurl = page_manager::get_listing_page_url(['type' => $type]);
 }
 
 // Validate action parameter.
@@ -89,7 +88,7 @@ $PAGE->add_body_class('local-stablezhelpers-content-edit');
 // Add page breadcrumb navigation.
 $PAGE->navbar->add(
     get_string('customhelpercontentmanagement', 'local_stablezhelpers'),
-    page_manager::get_listing_page_url()
+    page_manager::get_listing_page_url(['type' => $type])
 );
 $PAGE->navbar->add($action === 'edit' ? get_string('edit') : get_string('add'));
 
@@ -107,8 +106,11 @@ if ($id) {
     }
 }
 
+// Build the form class name dynamically based on the content type.
+$formclass = '\\local_stablezhelpers\\form\\' . $type . 'content_edit_form';
+
 // Create form instance.
-$content_form = new pagecontent_edit_form(
+$content_form = new $formclass(
     null,
     [
         'content' => $contentdata,

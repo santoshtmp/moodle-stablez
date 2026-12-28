@@ -1,30 +1,35 @@
 .block-stablez-enrol-btn {
-    .enrol-now {
-        display: flex;
-        justify-content: end;
+  .enrol-now {
+    display: flex;
 
-        .btn-enrol {
-            border-radius: 4px;
-            padding: 12px 48px;
-            transition: all 0.2s ease;
-            font-size: 18px;
-            font-weight: 400;
-            line-height: 1.4;
-            background-color: $primary-btn;
-            border-color: $primary-btn;
+    .btn-enrol {
+      border-radius: 999px;
+      padding: #{fluid-clamp(14, 16)} #{fluid-clamp(16, 48)};
+      transition: all 0.3s ease;
+      font-size: var(--text-lg);
+      font-weight: 700;
+      line-height: 1;
+      background-color: $B-50;
+      //   border-color: $O-500;
+      border: 0;
+      &.btn:not(.block-add, .action-menu-trigger .menu-action) {
+        color: $B-500 !important;
+      }
 
-            &:hover {
-                background-color: $primary-btn-hover;
-                border-color: $primary-btn-hover;
-            }
-        }
+      &:hover {
+        background-color: $B-100;
+        // border-color: $primary-btn-hover;
+      }
+
+      @include mq(sm, max) {
+        width: 100%;
+      }
     }
-
-
+  }
 }
 
-@include mq(md, max) {
-    .stablez-course-right-side .enrol-now {
-        justify-content: center;
-    }
-}
+// @include mq(md, max) {
+//   .stablez-course-right-side .enrol-now {
+//     justify-content: center;
+//   }
+// }

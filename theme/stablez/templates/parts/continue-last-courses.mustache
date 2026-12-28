@@ -18,48 +18,69 @@
     @template theme_stablez/parts/continue-last-courses
 }}
 
-<div class="continue-card" id="boxContinue">
-    <div class="continue-last-course">
-        <div class="welcome-user continue-head">
-            <p> Welcome back, <span> {{user.firstname}}</span> </p>
-        </div>
+<div class="user-landing-courses continue-last-course login-homepage">
+
+    <div class="welcome-user">
+        <h2 class="welcome-head">{{#str}}welcome_back_head,theme_stablez{{/str}}, <span> {{user.firstname}}</span> </h2>
         <div class="welcome-body">
-            <div id="tab-body" class="nav nav-progress-completed">
-                <p class="enrolled-courses">Recently accessed courses</p>
-            </div>
-            <div class="last-access-courses">
-                {{#lastaccess_courses}}
-                <div id="course-{{id}}" class="course-card">
-                    <div class="d-flex flex-wrap">
-                        <div class="course-image">
-                            <img src="{{course_image_url}}"/>
+            <p>{{#str}}welcome_back_body,theme_stablez{{/str}}</p>
+        </div>
+    </div>
+
+    {{#is_lastaccess_courses}}
+    <div class="last-access-courses">
+
+        {{#lastaccess_courses}}
+        <div id="course-{{id}}" class="course-card">
+            <div class="d-flex flex-wrap continue-course-wrapper">
+                <div class="course-image d-none">
+                    <img src="{{course_image_url}}"/>
+                </div>
+                <div class="course-info">
+                     <div class="continue-title blue-tag">{{#str}}continue_title,theme_stablez{{/str}}</div>
+
+                    <div class="course-category d-none" id="course-category-id-{{category}}">{{categoryname}}</div>
+                    <div class="course-title">
+                        <a href="{{course_url}}">
+                            <h3 class="mt-0">{{fullname}}</h3>
+                        </a>
+                    </div>
+
+                    <div class="course-resume-info">
+                        {{#current_cm_section_name}}
+                        <span class="current-cm-section-name">{{current_cm_section_name}}</span>
+                        {{/current_cm_section_name}}
+                        {{#current_cm_name}}
+                        <span class="dot"></span>
+                        <span class="current-cm-name">{{current_cm_name}}</span>
+                        {{/current_cm_name}}
+                    </div>
+
+                    {{#is_enrolled}}
+                    <div class="course-progress last-access-progress">
+                       <div class="progress-text-wrapper">
+                        <p class="progress-text">{{#str}}overall_progress,theme_stablez{{/str}}</p>
+                         <span class="progress-percentage progress-text"> {{progress}}% </span>
                         </div>
-                        <div class="course-info">
-                            <div class="course-category" id="course-category-id-{{category}}">{{categoryname}}</div>
-                            <div class="course-title">
-                                <a href="{{course_url}}">
-                                    <h5 class="mt-0">{{fullname}}</h5>
-                                </a>
+                        <div class="progress progress-bar-wrapper">
+                            <div class="progress-bar" data-progress="{{progress}}" aria-valuemin="0"
+                                aria-valuemax="100" style="width: {{progress}}%;">
                             </div>
-                            {{#is_enrolled}}
-                            <div class="course-progress last-access-progress">
-                                <div class=" progress">
-                                    <div class="progress-bar" data-progress="{{progress}}" aria-valuemin="0"
-                                        aria-valuemax="100" style="width: {{progress}}%;">
-                                    </div>
-                                </div>
-                                <span> {{progress}}% </span>
-                                <p>Overall Progress</p>
-                            </div>
-                            {{/is_enrolled}}
                         </div>
                     </div>
+                    {{/is_enrolled}}
                 </div>
-                {{/lastaccess_courses}}
+
+                {{! Course resume button }}
+                {{> block_stablezblocks/resume_course_btn }}
+        
             </div>
         </div>
-        <div class="continue-footer">
-            <a class="btn btn-primary to-profile-btn" href="/user/profile.php?id={{user.id}}"> Go to your profile </a>
-        </div>
+        {{/lastaccess_courses}}
+    </div>
+    {{/is_lastaccess_courses}}
+
+    <div class="continue-footer d-none">
+        <a class="btn btn-primary to-profile-btn" href="/user/profile.php?id={{user.id}}"> Go to your profile </a>
     </div>
 </div>

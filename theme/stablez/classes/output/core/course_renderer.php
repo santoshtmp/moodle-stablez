@@ -32,6 +32,7 @@ use coursecat_helper;
 use local_stablezhelpers\local\service\course_service;
 use moodle_url;
 use stdClass;
+use theme_stablez\local\assets;
 use theme_stablez\local\service\theme_settings_service;
 use theme_stablez\local\stablezhelpers;
 
@@ -58,7 +59,8 @@ class course_renderer extends \core_course_renderer {
      * @return string
      */
     public function course_category($category) {
-        global $CFG;
+        global $CFG, $OUTPUT;
+
         $usertop = core_course_category::user_top();
         if (empty($category)) {
             $coursecat = $usertop;
@@ -67,7 +69,65 @@ class course_renderer extends \core_course_renderer {
         } else {
             $coursecat = core_course_category::get(is_object($category) ? $category->id : $category);
         }
-        $site = get_site();
+
+        $theme = theme_settings_service::get_instance()->theme;
+        $view_all_courses_ono_category = $theme->settings->view_all_courses_ono_category ?? '';
+        if ($view_all_courses_ono_category == '1') {
+            $output = '';
+            $this->page->set_heading(get_string('explore_courses', 'theme_stablez'));
+
+            // base url
+            $baseurl = new moodle_url('/course/index.php');
+            // Pagination.
+            $perpage = optional_param('perpage', $CFG->coursesperpage, PARAM_INT);
+            $page = optional_param('page', 0, PARAM_INT);
+            $searchvalue = optional_param('search', '', PARAM_TEXT);
+            $categoryid = optional_param('coursecategory', 0, PARAM_INT);
+            if (!$categoryid) {
+                $categoryid = optional_param('categoryid', 0, PARAM_INT);
+            }
+
+            // Prevent invalid values.
+            if ($perpage <= 0 || $perpage > $CFG->coursesperpage) {
+                $perpage = $CFG->coursesperpage;
+            }
+            if ($page < 0) {
+                $page = 0;
+            }
+
+            $filterparam = [
+                'perpage' => $perpage,
+                'spage' => $page,
+                'search' => $searchvalue,
+                'addcustomfields' => true,
+                'defaultimgonnull' => true,
+                'apply_course_card_info' => true,
+                'applycoursevisibilitycap' => true,
+            ];
+            if ($categoryid) {
+                $filterparam['categoryids'] = [$categoryid];
+            }
+            $allcourses = course_service::get_all_course_info($filterparam);
+
+            $courses = $allcourses['data'] ?? [];
+            $totalrecords = $allcourses['meta']['totalrecords'] ?? count($courses);
+
+            // 
+            $actionbar = new \theme_stablez\local\output\category_action_bar($this->page, $coursecat, null, $searchvalue);
+            $output = $this->render_from_template('theme_stablez/parts/course/filter-actionbar', $actionbar->export_for_template_filter_actionbar($this));
+
+            // 
+            $template_content = [];
+            $template_content['courses'] = $courses;
+            $template_content['totalrecords'] = $totalrecords;
+            $template_content['is_next_page'] = false;
+            $template_content['paging_bar'] = $this->paging_bar($totalrecords, $page, $perpage, $baseurl);
+            $template_content['block_type'] = 'explore_courses';
+            $template_content['nocourse'] = empty($courses) ? true : false;
+            $output .= $OUTPUT->render_from_template("block_stablezblocks/course_list", $template_content);
+            return $output;
+        }
+
         // $actionbar = new \core_course\output\category_action_bar($this->page, $coursecat);
         $actionbar = new \theme_stablez\local\output\category_action_bar($this->page, $coursecat);
         $output = $this->render_from_template('core_course/category_actionbar', $actionbar->export_for_template($this));
@@ -88,112 +148,6 @@ class course_renderer extends \core_course_renderer {
         $chelper = new coursecat_helper();
         if ($description = $chelper->get_category_formatted_description($coursecat)) {
             $output .= $this->box($description, array('class' => 'generalbox info'));
-        }
-
-
-        /*
-        * ================================================================
-        * TOP LEVEL /course/index.php
-        * ================================================================
-        *
-        * When there is no category selected, display ALL courses from
-        * all categories in one list.
-        */
-        if (!$coursecat->id) {
-            $theme = theme_settings_service::get_instance()->theme;
-            $view_all_courses_ono_category = $theme->settings->view_all_courses_ono_category ?? '';
-            if ($view_all_courses_ono_category == '1') {
-                $this->page->set_heading(get_string('courses'));
-
-                // base url
-                $baseurl = new moodle_url('/course/index.php');
-                // Pagination.
-                $perpage = optional_param('perpage', $CFG->coursesperpage, PARAM_INT);
-                $page = optional_param('page', 0, PARAM_INT);
-                // Prevent invalid values.
-                if ($perpage <= 0) {
-                    $perpage = $CFG->coursesperpage;
-                }
-                if ($page < 0) {
-                    $page = 0;
-                }
-
-                /*
-            * Get all courses visible to the current user.
-            *
-            * recursive = true means courses from child categories
-            * are also included.
-            */
-                $courses = $coursecat->get_courses(
-                    [
-                        'recursive' => true,
-                        'idonly' => false,
-                    ]
-                );
-                // Remove the Moodle front page course.
-                if (isset($courses[SITEID])) {
-                    unset($courses[SITEID]);
-                }
-                // Total number of courses before pagination.
-                $totalcourses = count($courses);
-
-                // Apply Pagination.
-                $offset = $page * $perpage;
-                $courses = array_slice(
-                    $courses,
-                    $offset,
-                    $perpage,
-                    true
-                );
-
-                // Course display options.
-                $coursedisplayoptions = [
-                    'limit' => $perpage,
-                    'offset' => $offset,
-                    'paginationurl' => $baseurl,
-                ];
-
-                // Preserve perpage in pagination URL.
-                if ($perpage != $CFG->coursesperpage) {
-                    $coursedisplayoptions['paginationurl']->param(
-                        'perpage',
-                        $perpage
-                    );
-                }
-
-                /*
-            * Render ALL courses as one course list.
-            *
-            * The category tree is intentionally NOT rendered here.
-            */
-                if (!empty($courses)) {
-                    $output .= $this->courses_list(
-                        $courses,
-                        $coursedisplayoptions,
-                        'courses-list-wrapper',
-                    );
-                } else {
-                    $output .= $this->notification(
-                        get_string('nocourses'),
-                        \core\output\notification::NOTIFY_INFO
-                    );
-                }
-
-                // Render pagination if necessary.
-                if ($totalcourses > $perpage) {
-                    if ($perpage != $CFG->coursesperpage) {
-                        $baseurl->param('perpage', $perpage);
-                    }
-                    $output .= $this->paging_bar(
-                        $totalcourses,
-                        $page,
-                        $perpage,
-                        $baseurl
-                    );
-                }
-
-                return $output;
-            }
         }
 
         /*
@@ -323,7 +277,7 @@ class course_renderer extends \core_course_renderer {
                     'button_link' => $viewmoreurl,
                     'button_label' => get_string('view_all_course', 'theme_stablez'),
                     // 'icon_link' => $CFG->wwwroot . '/theme/stablez/pix/icons/arrow-right.svg',
-                    'pix_svg_icon' => stablezhelpers::get_svg_pix_icon_content('btn-arrow-icon')
+                    // 'pix_svg_icon' => assets::get_svg_pix_icon_content('btn-arrow-icon')
                 ];
                 $btn = $OUTPUT->render_from_template('theme_stablez/parts/button', $btn_context);
 
@@ -400,10 +354,10 @@ class course_renderer extends \core_course_renderer {
                 return '';
             }
 
-            $template_content = course_service::course_card_info($course->id, true);
+            $template_content = course_service::course_card_info($course->id, true, false, true);
             $template_content['datatype'] = self::COURSECAT_TYPE_COURSE;
-            $template_content['pix_svg_icon'] = stablezhelpers::get_svg_pix_icon_content('btn-arrow-icon');
-            $content = $OUTPUT->render_from_template('theme_stablez/parts/course-card', $template_content);
+            // $template_content['pix_svg_icon'] = assets::get_svg_pix_icon_content('btn-arrow-icon');
+            $content = $OUTPUT->render_from_template('theme_stablez/parts/course/course-card', $template_content);
         } catch (\Throwable $th) {
             echo $th->getMessage();
         }
@@ -435,8 +389,8 @@ class course_renderer extends \core_course_renderer {
                 return parent::coursecat_coursebox_content($chelper, $course);
             }
 
-            $template_content =  course_service::course_card_info($course->id, true);
-            $content = $OUTPUT->render_from_template('theme_stablez/parts/course-card', $template_content);
+            $template_content =  course_service::course_card_info($course->id, true, false, true);
+            $content = $OUTPUT->render_from_template('theme_stablez/parts/course/course-card', $template_content);
         } catch (\Throwable $th) {
             echo $th->getMessage();
         }
@@ -538,7 +492,7 @@ class course_renderer extends \core_course_renderer {
      * @return string
      */
     public function frontpage_available_courses() {
-        global $CFG;
+        global $CFG, $OUTPUT;
         $classes = "";
         $available_courses = get_config('theme_stablez', 'available_courses');
         if ($available_courses === 'hide') {
@@ -558,11 +512,15 @@ class course_renderer extends \core_course_renderer {
 
         $chelper->set_attributes(array('class' => trim($classes)));
         $courses = core_course_category::top()->get_courses($chelper->get_courses_display_options());
-        $totalcount = core_course_category::top()->get_courses_count($chelper->get_courses_display_options());
+        $totalcount = 3; // core_course_category::top()->get_courses_count($chelper->get_courses_display_options());
         // if (!$totalcount && !$this->page->user_is_editing() && has_capability('moodle/course:create', context_system::instance())) {
         //     // Print link to create a new course, for the 1st available category.
         //     return $this->add_new_course_button();
         // }
-        return $this->coursecat_courses($chelper, $courses, $totalcount);
+        $output = '';
+        $output .= $OUTPUT->render_from_template('block_stablezblocks/static_block/home-available-course-header', []);
+        $output .= $this->coursecat_courses($chelper, $courses, $totalcount);
+
+        return $output;
     }
 }

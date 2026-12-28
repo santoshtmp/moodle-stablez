@@ -42,23 +42,29 @@
 
     <div id="page" data-region="mainpage" data-usertour="scroller" >
         <div id="topofscroll" class="">
-            {{{ output.full_header }}}
+
             <div class="stablez-body-wrapper">
+            <div class="stablez-login-wrapper">
                 {{!
                 default core/login_layout template was here
                 }}
-                <div id="page-content" class="min-vh-100 row g-0">
-                    <aside class="login-layout-left col-lg-6 d-none d-lg-flex">
+                <div id="page-content" class="px-3 login-layout">
+                <div class="container">
+                <div class="login-layout-wrapper">
+                    <aside class="login-layout-left">
                         {{> core/login_panel }}
                     </aside>
-                    <div id="region-main" class="login-layout-right col-12 col-lg-6">
+                    <div id="region-main" class="login-layout-right">
                         <div id="region-main-box" class="login-layout-right-content">
                             <div class="login-container">
                                 {{{ output.main_content }}}
                             </div>
                         </div>
                     </div>
+                    </div>
                 </div>
+                </div>
+            </div>
             </div>
         </div>
         {{> theme_stablez/footer }}

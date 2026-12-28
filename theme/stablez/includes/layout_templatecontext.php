@@ -40,6 +40,7 @@ defined('MOODLE_INTERNAL') || die();
 $addblockbutton = $OUTPUT->addblockbutton();
 $addblockbutton_abovecontent = $OUTPUT->addblockbutton('above-content');
 $addblockbutton_at_fullheader = $OUTPUT->addblockbutton('at_fullheader');
+$addblockbutton_at_herobanner = $OUTPUT->addblockbutton('at_herobanner');
 $addblockbutton_belowcontent = $OUTPUT->addblockbutton('below-content');
 $addblockbutton_admincontent = $OUTPUT->addblockbutton('admin-content');
 
@@ -47,6 +48,7 @@ $addblockbutton_admincontent = $OUTPUT->addblockbutton('admin-content');
 $blockshtml = $OUTPUT->blocks('side-pre');
 $abovecontentblockHTML = $OUTPUT->blocks('above-content');
 $at_fullheaderblockHTML = $OUTPUT->blocks('at_fullheader');
+$at_herobannerblockHTML = $OUTPUT->blocks('at_herobanner');
 $belowcontentblockHTML = $OUTPUT->blocks('below-content');
 $admincontentblockHTML = $OUTPUT->blocks('admin-content');
 
@@ -54,6 +56,7 @@ $admincontentblockHTML = $OUTPUT->blocks('admin-content');
 $hasblocks = (strpos($blockshtml, 'data-block=') !== false || !empty($addblockbutton));
 $hasabovecontentblock = (strpos($abovecontentblockHTML, 'data-block=') !== false || !empty($addblockbutton_abovecontent));
 $hasat_fullheaderblock = (strpos($at_fullheaderblockHTML, 'data-block=') !== false || !empty($addblockbutton_at_fullheader));
+$hasat_herobannerblock = (strpos($at_herobannerblockHTML, 'data-block=') !== false || !empty($addblockbutton_at_herobanner));
 $hasbelowcontentblock = (strpos($belowcontentblockHTML, 'data-block=') !== false || !empty($addblockbutton_belowcontent));
 $hasadmincontentblock = (strpos($admincontentblockHTML, 'data-block=') !== false || !empty($addblockbutton_admincontent));
 
@@ -166,7 +169,9 @@ if ($PAGE->has_secondary_navigation()) {
 }
 
 // Primary navigation (main header menu).
-$primary = new \core\navigation\output\primary($PAGE);
+// $primary = new \core\navigation\output\primary($PAGE);
+$primary = new \theme_stablez\local\output\primary($PAGE);
+
 $renderer = $PAGE->get_renderer('core');
 $primarymenu = $primary->export_for_template($renderer);
 
@@ -188,11 +193,13 @@ $headercontent = $header->export_for_template($renderer);
  * COURSE DATA
  * ==========================================================
  */
+/** @var \context $coursecontext Course context instance. */
+$coursecontext = \context_course::instance($PAGE->course->id);
 
 $coursefullname = ($PAGE->course?->fullname) ? format_string(
     $PAGE->course->fullname,
     true,
-    ['context' => context_course::instance($PAGE->course->id), 'escape' => false],
+    ['context' => $coursecontext, 'escape' => false],
 ) : '';
 $courseurl = $PAGE->course ? new \core\url('/course/view.php', ['id' => $PAGE->course->id]) : null;
 
@@ -205,7 +212,7 @@ $courseurl = $PAGE->course ? new \core\url('/course/view.php', ['id' => $PAGE->c
 $stablez_block_region = false;
 if (
     $PAGE->pagelayout == 'frontpage' ||
-    ($PAGE->pagelayout == 'course' &&  ($PAGE->url->get_path(false) != '/course/section.php')) ||
+    ($PAGE->pagelayout == 'course' && ($PAGE->url->get_path(false) != '/course/section.php')) ||
     $PAGE->pagelayout == 'standard' ||
     $PAGE->pagelayout == 'custompages'
 ) {
@@ -242,16 +249,19 @@ $templatecontext = [
     'addblockbutton_abovecontent' => $addblockbutton_abovecontent,
     'addblockbutton_belowcontent' => $addblockbutton_belowcontent,
     'addblockbutton_admincontent' => $addblockbutton_admincontent,
+    'addblockbutton_at_herobanner' => $addblockbutton_at_herobanner,
 
     'sidepreblocks' => $blockshtml,
     'abovecontentblockHTML' => $abovecontentblockHTML,
     'at_fullheaderblockHTML' => $at_fullheaderblockHTML,
+    'at_herobannerblockHTML' => $at_herobannerblockHTML,
     'belowcontentblockHTML' => $belowcontentblockHTML,
     'admincontentblockHTML' => $admincontentblockHTML,
 
     'hasblocks' => $hasblocks,
     'hasabovecontentblock' => $hasabovecontentblock,
     'hasat_fullheaderblock' => $hasat_fullheaderblock,
+    'hasat_herobannerblock' => $hasat_herobannerblock,
     'hasbelowcontentblock' => $hasbelowcontentblock,
     'hasadmincontentblock' => $hasadmincontentblock,
 
@@ -326,6 +336,7 @@ $PAGE->requires->css(
  */
 
 $pagelayout = $PAGE->pagelayout;
+$pagetype = $this->page->pagetype;
 $templatename = 'theme_stablez/layout/drawers';
 
 switch ($pagelayout) {
@@ -355,7 +366,34 @@ switch ($pagelayout) {
             'theme_stablez/course/course',
             'coursefield_remotevideo'
         );
+        $templatecontext['hide_course_index'] = true;
+        $templatecontext['course_customfields'] = \local_stablezhelpers\local\service\course_service::get_course_customfields($PAGE->course->id, "key_array");
+
+        if (has_capability('moodle/course:manageactivities', $coursecontext)) {
+            $templatecontext['set_activity_restriction'] = (new moodle_url('/theme/stablez/content/set-activity-restriction.php', ['courseid' => $PAGE->course->id]))->out();
+        }
+
+        if (!is_enrolled($coursecontext, $USER)) {
+            // Get all enrol widgets available in this course.
+            $enrols = enrol_get_plugins(true);
+            $enrolinstances = enrol_get_instances($PAGE->course->id, true);
+            $widgets = [];
+            foreach ($enrolinstances as $instance) {
+                if (!isset($enrols[$instance->enrol])) {
+                    continue;
+                }
+                $widget = $enrols[$instance->enrol]->enrol_page_hook($instance);
+                if ($widget) {
+                    $widgets[$instance->id] = $widget;
+                }
+            }
+            if (!empty($widgets)) {
+                $templatecontext['showenrolwidgets'] = true;
+                $templatecontext['enrolwidgetscontent'] = array_values($widgets);
+            }
+        }
         
+        $templatecontext['hide_course_index'] = true;
         $templatename = 'theme_stablez/layout/course';
         break;
 
@@ -371,6 +409,44 @@ switch ($pagelayout) {
         //     ]);
         //     redirect($loginurl);
         // }
+
+        // Check for the page type is 'enrol-index'
+        if ($pagetype == 'enrol-index') {
+            $templatecontext['is_enrol_index'] = true;
+        }
+        $templatecontext['hide_course_index'] = true;
+        $templatecontext['hasblocks'] = false;
+        $templatecontext['is_view_page'] = false;
+
+        // Detect if this is specifically the activity's view.php page.
+        if ($this->page->cm->modname ?? '') {
+            $expected_pagetype = 'mod-' . $this->page->cm->modname . '-view';
+            $templatecontext['is_view_page'] = ($pagetype === $expected_pagetype);
+        }
+
+        // Get course index data for the current course and cm.
+        if ($this->page->cm) {
+            if ($this->page->cm->id) {
+                $cm_name = $this->page->cm->name;
+                // $modinfo = get_fast_modinfo($this->page->course);
+                $section_name = get_section_name(
+                    $this->page->course,
+                    $this->page->cm->sectionnum
+                );
+                $templatecontext['cm_name'] = $cm_name ?? '';
+                $templatecontext['section_name'] = $section_name ?? '';
+
+                // Get course index data for the current course and cm.
+                if ($templatecontext['is_view_page']) {
+                    $courseindex = new \local_stablezhelpers\local\feature\course_index($PAGE->course->id, $this->page->cm->id);
+                    $filterparam = [
+                        'addcompletionprogressbar' => true,
+                    ];
+                    $templatecontext['stablez_course_index'] = $courseindex->render_course_index($filterparam);
+                    $templatecontext['stablez_course_activity_navigation'] = $courseindex->render_course_activity_navigation();
+                }
+            }
+        }
 
         $templatename = 'theme_stablez/layout/incourse';
         break;
@@ -397,6 +473,11 @@ switch ($pagelayout) {
             : null;
 
         $templatecontext['leftinstructions'] = $leftinstructions;
+
+        $templatecontext = array_merge(
+            $templatecontext,
+            theme_settings_service::get_instance()->login_page_settings()
+        );
 
         $items = $PAGE->navbar->get_items();
         if (!empty($items)) {

@@ -1,0 +1,167 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_stablezhelpers/content/view
+
+    Template for displaying content view page.
+
+    Example context (json):
+    {
+        "content": {
+            "title": "Sample Content",
+            "content": "<p>This is sample content.</p>",
+            "contentformat": "1",
+            "contenttype": "page",
+            "status": "1",
+            "id": "1"
+        },
+        "authorname": "John Doe",
+        "contenttypelabel": "Page"
+    }
+}}
+
+
+
+<div class="content-view-page stablez-block-contact-us">
+    <div class="block-stablez-contact-us-wrap">
+
+    <div class="contact-us-info"> 
+    <div class="contact-us-tag tagline">{{#str}}contact_page_tag,theme_stablez{{/str}}</div>
+    <h2 class="contact-us-title">{{{content.title}}}</h2>
+        <div class="contact-us-description">
+        {{{content.content}}}
+        </div>
+
+        <div class="contact-detail">
+            {{#is_edit_mode}}
+            <div class="edit-content-btn-wrapper">
+                <a 
+                    class="btn btn-primary" 
+                    href="/admin/settings.php?section=themesettingstablez&tabtitle=theme-stablez-contact-detail#general_setting_tab"
+                    target="_blank"
+                    >
+                    Edit
+                </a>
+            </div>
+            {{/is_edit_mode}}
+            
+            <div class="contact-detail-tel-mail">
+
+                {{#mail}}
+                <div class="contact-email">
+                    <div class="icon-image">
+                        <img src="{{{config.wwwroot}}}/theme/stablez/pix/icons/contact-email.svg" alt="email-icon">
+                    </div>
+                    <div class="contact-detail-label-wrapper">
+                        <div class="contact-detail-label">{{#str}}email_support,theme_stablez{{/str}}</div>
+                        <a href="mailto:{{mail}}" class="contact-detail-link">{{mail}}</a>
+                    </div>
+                </div>
+                {{/mail}}
+
+                {{#phone_number_exist}}
+                <div class="contact-tel">
+                    <div class="icon-image">
+                        <img src="{{{config.wwwroot}}}/theme/stablez/pix/icons/contact-phone.svg" alt="phone-icon">
+                    </div>
+                    {{#phone_number}}
+                    <div class="contact-detail-label-wrapper">
+                        <div class="contact-detail-label">{{#str}}call_us,theme_stablez{{/str}}</div>
+                        <a href="tel:{{.}}" class="contact-detail-link">{{.}}</a>
+                    </div>
+                    {{/phone_number}}
+                </div> 
+                {{/phone_number_exist}}
+                
+            
+            </div>
+        </div>
+    </div>
+
+    <div class="contact-us-form">
+        {{#form_action}}
+        <form action="{{{form_action}}}" method="post" class="contact-us" id="contact_form">
+            <input type="hidden" name="recipient" id="recipient" value="{{contact_form_recipient}}">
+            <input type="hidden" name="send_email" id="send_email" value="1">
+            <input type="hidden" id="sesskey" name="sesskey" value="">
+            <script>document.getElementById("sesskey").value = M.cfg.sesskey;</script>
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="form-field">
+                        <label for="name" id="namelabel">{{#str}}firstname,theme_stablez{{/str}}</label>
+                        <input class="form-control" id="name" name="name" type="text" title="Minimum 3 letters/spaces."
+                            required="required" value="">
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="form-field">
+                        <label for="name" id="namelabel">{{#str}}lastname,theme_stablez{{/str}}</label>
+                        <input class="form-control" id="name" name="name" type="text" title="Minimum 3 letters/spaces."
+                            required="required" value="">
+                    </div>
+                </div>
+                <div class="col-sm-12">
+                    <div class="form-field">
+                        <label for="email" id="emaillabel">{{#str}}email,theme_stablez{{/str}}</label>
+                        <input id="email" name="email" type="email" required="required" title="A real email address."
+                            value="" class="form-control">
+                    </div>
+                </div>
+                <div class="col-sm-12">
+                    <div class="form-field">
+                        <label for="subject" id="subjectlabel">{{#str}}subject,theme_stablez{{/str}}</label>
+                        <input id="subject" name="subject" type="text" title="Minimum 5 characters." required="required"
+                            class="form-control">
+                    </div>
+                </div>
+                <div class="col-sm-12">
+                    <div class="form-field">
+                        <label for="message" id="messagelabel">{{#str}}message,theme_stablez{{/str}}</label>
+                        <textarea id="message" name="message" rows="5" title="Minimum 5 characters." required="required"
+                            class="form-control"></textarea>
+                    </div>
+                 
+                </div>
+
+                   <!-- Agreement Checkbox Row -->
+                <div class="col-sm-12">
+                    <div class="checkbox-container-wrapper">
+                        <input 
+                            type="checkbox" 
+                            id="agree" 
+                            name="agree" 
+                            required 
+                            class="checkbox-container"
+                        >
+                        <label for="agree" class="checkbox-container-text">
+                            {{#str}}contact_form_agrement,theme_stablez{{/str}}
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-field mb0">
+                    <button type="submit" name="submit" id="submit" class="btn-primary-1 btn-primary btn-submit"> 
+                        {{#str}}submit_message, theme_stablez{{/str}}
+                    </button>
+                </div>
+            </div>
+        </form>
+        {{/form_action}}
+    </div>
+    
+    </div>
+</div>

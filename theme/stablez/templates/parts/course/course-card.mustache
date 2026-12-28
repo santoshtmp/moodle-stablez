@@ -1,0 +1,112 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_stablez/parts/course/course-card
+
+    @variables:
+        id
+        categoryid
+        datatype
+        shortname
+        fullname
+        categoryname
+        course_url
+        category_url
+        enrollment_link
+        course_image_url
+        summary
+        enrollment_methods_info
+
+    This is used in /course and /homepage courses card section
+}}
+{{#datatype}}
+<div class="stablez-course-card course-card " data-courseid="{{id}}" data-type="{{datatype}}">
+{{/datatype}}
+    <div class="card-head">
+        <a class="category-link d-none" id="category-{{categoryid}}" href="{{category_url}}">
+            <h4 class="course-category-name">{{categoryname}}</h4>
+        </a>
+        {{^visible}}
+            <div class="course-visibility visibility-setting-hide">Course visibility: Hide </div>
+        {{/visible}}
+         <a class="course-card-thumbnail" href="{{course_url}}">            
+            <img src="{{course_image_url}}" class="card-img-top w-100" alt="{{fullname}} image ">
+        </a>
+    </div>
+    <div class="card-body">
+        <h4 class="card-title">
+            <a class="course-name" href="{{course_url}}">
+                {{fullname}}
+            </a>
+        </h4>
+        {{#summary}}
+        <div class="summary">
+            <div class="no-overflow summary-truncate">
+                {{{summary}}}
+            </div>
+        </div>
+        {{/summary}}
+
+        {{#addcustomfields}}
+            <div class="custom-fields">
+            {{#customfields}}
+                {{#total_lessons.value}}
+                    <span class="custom-field custom-field--total_lessons">
+                    {{total_lessons.value}} {{#str}} lessons, theme_stablez {{/str}}
+                    </span>
+                {{/total_lessons.value}}
+               
+                {{#skill_level.value}}
+                    <span class="custom-field custom-field--skill_level">
+                    {{skill_level.value}}
+                    </span>
+                {{/skill_level.value}}
+            {{/customfields}}
+            </div>
+        {{/addcustomfields}}
+
+        {{#is_enrolled}}
+        <div class="user-course-progress">
+            <p class="progress-percentage">{{#str}} overall_progress, theme_stablez {{/str}} 
+            <span class="progress-percentage-info">{{course_percentage}}% </span> </p>
+            <div class="progress">
+                <div class="progress-bar bar" data-progress="{{course_percentage}}" aria-valuemin="0"
+                    aria-valuemax="100" style="width: {{course_percentage}}%;">
+                </div>
+            </div>
+        </div>
+        {{/is_enrolled}}
+
+    </div>
+    <div class="card-footer">
+        <a class="btn view-card-link" href="{{^is_enrolled}}{{course_url}}{{/is_enrolled}}{{#is_enrolled}}{{resume_course_url}}{{/is_enrolled}}">
+            {{^is_enrolled}}
+            <span class="label"> {{#str}} view_course, theme_stablez {{/str}}</span>
+            {{/is_enrolled}}
+            
+            {{#is_enrolled}}
+            <span class="label"> {{#str}} resume_course, theme_stablez {{/str}}</span>
+            {{/is_enrolled}}
+            
+            {{#pix_svg_icon}}
+            {{{pix_svg_icon}}}
+            {{/pix_svg_icon}}
+        </a>
+    </div>
+{{#datatype}}
+</div>
+{{/datatype}}

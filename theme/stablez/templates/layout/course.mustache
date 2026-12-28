@@ -41,9 +41,12 @@
     
     <div id="page" data-region="mainpage" data-usertour="scroller" class="drawers {{#courseindexopen}}show-drawer-left{{/courseindexopen}} {{#blockdraweropen}}show-drawer-right{{/blockdraweropen}} drag-container">
         <div id="topofscroll" class="">
+            {{^hide_course_index}}
             <div class="drawer-toggles d-flex">
                 {{> theme_stablez/parts/courseindex-toggle}}
             </div>
+            {{/hide_course_index}}
+
             {{{ output.full_header }}}
             <div class="stablez-body-wrapper">
                 {{#secondarymoremenu}}
@@ -53,20 +56,79 @@
                     </div>
                     </div>
                 {{/secondarymoremenu}}
-                
+
                 <div class="stablez-course-layout row px-3">
+
+                <div class="course-detail-tab container">
+                <div class="course-detail-tab-item active">Module</div>
+                <div class="course-detail-tab-item"> About the course</div>
+                </div>
+
                     <div class="container course-detail-wrapper">
-                        <div class="stablez-course-main-area">
+                        <div class="stablez-course-main-area active">
+                            {{#showenrolwidgets}}
+                            <div class="enrolwidgets-content">
+                            <div class="widget-title">{{#str}}enrolment_options, theme_stablez{{/str}}</div>
+                            {{#enrolwidgetscontent}}
+                                <div class="mb-3"> {{{.}}} </div>
+                            {{/enrolwidgetscontent}}
+                            </div>
+                            {{/showenrolwidgets}}
+
+                            <div class="main-content-title">
+                                <h2>{{#str}} course_content_title, theme_stablez {{/str}}</h2>
+                            </div>
                             {{> theme_stablez/parts/page-content}} 
                         </div>
+                        <div class="stablez-course-right-side" aria-label="{{#str}}blocks{{/str}}">
+                        {{#is_edit_mode}}
+                            {{#set_activity_restriction}}
+                                <div
+                                    class="set-activity-restriction mt-3 mb-3"
+                                >
+                                    <a
+                                        href="{{set_activity_restriction}}"
+                                        class="btn btn-primary"
+                                    >
+                                        Update course module
+                                        access restriction
+                                    </a>
+                                </div>
+                            {{/set_activity_restriction}}
+                        {{/is_edit_mode}}
+
+                        {{#course_customfields}}
+                            <div class="course-info-field-wrapper course-custom-fields">
+                            {{#learning_objective.value}}
+                                <div
+                                    class="custom-field custom-field--skill_level"
+                                    course-field="learning_objective"
+                                >
+                                    <div class="custom-field-value">
+                                        {{{learning_objective.value}}}
+                                    </div>
+                                </div>
+                            {{/learning_objective.value}}
+
+                            {{#target_audiences.value}}
+                                <div
+                                    class="custom-field custom-field--skill_level"
+                                    course-field="target_audiences"
+                                >
+                                    <div class="custom-field-value">
+                                        {{{target_audiences.value}}}
+                                    </div>
+                                </div>
+                            {{/target_audiences.value}}
+                            </div>
+                        {{/course_customfields}}
                         {{#stablez_block_region}}                     
                             {{#hasblocks}}
-                            <div class="stablez-course-right-side" aria-label="{{#str}}blocks{{/str}}">
                             {{{ addblockbutton }}}
                             {{{ sidepreblocks }}}
-                            </div>                            
                             {{/hasblocks}}
                         {{/stablez_block_region}}
+                        </div>
                     </div>
                 </div>
             </div>

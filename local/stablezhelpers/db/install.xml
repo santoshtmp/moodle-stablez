@@ -46,6 +46,7 @@
                 <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Foreign key to user table (last modified by)"/>
                 <FIELD NAME="contenttype" TYPE="char" LENGTH="50" NOTNULL="true" SEQUENCE="false" COMMENT="Type of content: page, faqs, faq_categories testimonials, and others "/>
                 <FIELD NAME="title" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Content title/name "/>
+                <FIELD NAME="subtitle" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Optional sub-title/tagline for content"/>
                 <FIELD NAME="shortname" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Short name/slug for pages"/>
                 <FIELD NAME="content" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
                 <FIELD NAME="contentformat" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
@@ -59,7 +60,7 @@
                 <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
                 <KEY NAME="userid_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
                 <KEY NAME="usermodified_fk" TYPE="foreign" FIELDS="usermodified" REFTABLE="user" REFFIELDS="id"/>
-                <KEY NAME="shortname_uniq" TYPE="unique" FIELDS="shortname"/>
+                <KEY NAME="contenttype_shortname_uniq" TYPE="unique" FIELDS="contenttype, shortname"/>
             </KEYS>
             <INDEXES>
                 <INDEX NAME="userid_ix" UNIQUE="false" FIELDS="userid"/>

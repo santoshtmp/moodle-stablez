@@ -1,0 +1,27 @@
+{{!
+    @template core/signup_form_layout
+
+    Example context (json):
+    {
+        "logourl": "https://moodle.org/logo/moodle-logo.svg",
+        "sitename": "Site name",
+        "formhtml": "<p>(Form html would go here)</p>"
+    }
+}}
+<div class="signupform stablez-signupform">
+    {{! signupform header }}
+    <div class="site-description">{{#str}}site_description, theme_stablez{{/str}}</div>
+    <h1 class="login-heading">{{#str}} newaccount {{/str}}</h1>
+    <div class="signup-description">{{#str}}signup_description, theme_stablez{{/str}}</div>
+
+<div class="signup-form-wrapper">
+    {{! signup form }}
+    {{{formhtml}}}
+
+    {{! Already have an account? }}
+    <div class="loginstartsignup">
+        {{#str}}already_have_an_account, theme_stablez{{/str}}
+        <a href="{{{ config.wwwroot }}}/login">{{#str}}signin, theme_stablez{{/str}}</a>
+    </div>
+    </div>
+</div>

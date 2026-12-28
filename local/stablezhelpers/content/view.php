@@ -98,7 +98,7 @@ if (is_siteadmin()) {
         get_string('viewallcontent', 'local_stablezhelpers'),
         page_manager::get_listing_page_url()
     );
-    $editcontenturl = page_manager::get_action_page_url($id);
+    $editcontenturl = page_manager::get_action_page_url($id, $content->contenttype);
     $editcontenturl->param('returnurl', $pageurl->out(false));
     $PAGE->secondarynav->add(
         get_string('editcontent', 'local_stablezhelpers'),

@@ -53,9 +53,14 @@ class hook_callbacks {
 			// Do nothing during installation or upgrade.
 			return;
 		}
-		$class_stablezhelpers = \theme_stablez\local\stablezhelpers::class;
-		if (class_exists($class_stablezhelpers, true) && is_callable([$class_stablezhelpers, 'set_extra_css_js'])) {
-			$class_stablezhelpers::set_extra_css_js('/theme/stablez');
+		$class_stablezassets = \theme_stablez\local\assets::class;
+		if (class_exists($class_stablezassets, true)) {
+			if (is_callable([$class_stablezassets, 'set_extra_css_js'])) {
+				$class_stablezassets::set_extra_css_js('/theme/stablez');
+			}
+			if (is_callable([$class_stablezassets, 'get_font_preloads'])) {
+				$output .= $class_stablezassets::get_font_preloads();
+			}
 		}
 
 		$hook->add_html($output);
@@ -79,6 +84,47 @@ class hook_callbacks {
 	}
 
 	/**
+	 * Callback allowing to edit core_course\hook\after_form_definition hook
+	 *
+	 * @param \core_course\hook\after_form_definition $hook
+	 */
+	public static function after_form_definition_core_course(\core_course\hook\after_form_definition $hook): void {
+		global $CFG;
+		if (during_initial_install() || isset($CFG->upgraderunning)) {
+			// Do nothing during installation or upgrade.
+			return;
+		}
+
+		$mform = $hook->mform;
+
+		if (!$mform->elementExists('courseformathdr')) {
+			return;
+		}
+
+		$customfieldnames = [
+			'customfield_learning_objective_editor',
+			'customfield_target_audiences_editor'
+		];
+		$removedelements = [];
+
+		foreach ($customfieldnames as $customfieldname) {
+			if ($mform->elementExists($customfieldname)) {
+				$removedelements[$customfieldname] = $mform->removeElement($customfieldname, false);
+			}
+		}
+
+		if (empty($removedelements)) {
+			return;
+		}
+
+		foreach ($customfieldnames as $customfieldname) {
+			if (!empty($removedelements[$customfieldname])) {
+				$mform->insertElementBefore($removedelements[$customfieldname], 'courseformathdr');
+			}
+		}
+	}
+
+	/**
 	 * Callback allowing to add contetnt inside the region-main, in the very end
 	 *
 	 * @param \core\hook\after_config $hook
@@ -92,6 +138,19 @@ class hook_callbacks {
 		$stablez_adminer_secret = get_config('theme_stablez', 'stablez_adminer_secret');
 		if ($stablez_adminer_secret) {
 			$CFG->local_adminer_secret = $stablez_adminer_secret;
+		}
+	}
+
+	/**
+	 * Callback allowing to add update meta tags
+	 *
+	 * @param \local_metatags\hook\override_tags $hook
+	 */
+	public static function local_metatags_override_tags(\local_metatags\hook\override_tags $hook): void {
+		global $CFG;
+		if (during_initial_install() || isset($CFG->upgraderunning)) {
+			// Do nothing during installation or upgrade.
+			return;
 		}
 	}
 }

@@ -48,7 +48,14 @@
             {{> theme_stablez/parts/courseindex-toggle}}
             {{> theme_stablez/parts/hasblocks-toggle}} 
             </div>
-            {{> theme_stablez/parts/hero-banner}}
+
+            {{! Custom blocks at full header position }}
+            {{{ addblockbutton_at_herobanner }}}
+            {{#hasat_herobannerblock}}
+                {{{ at_herobannerblockHTML }}}
+            {{/hasat_herobannerblock}}
+
+            {{> theme_stablez/parts/homepage/hero-banner}}
             {{^hero_banner}}
             {{{ output.full_header }}}
             {{/hero_banner}}
@@ -80,7 +87,7 @@
             {{> theme_stablez/parts/page-content}} 
             
         </div>
-        {{> theme_stablez/parts/home-banner-popup}}
+        {{> theme_stablez/parts/homepage/home-banner-popup}}
         {{> theme_stablez/footer }}
     </div>
     {{{ output.standard_after_main_region_html }}}

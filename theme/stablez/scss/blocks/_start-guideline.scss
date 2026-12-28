@@ -1,69 +1,135 @@
 // Start Guidline
+// .block-region:has(> .stablez-block-start-guideline.container) {
+//   // background-color: $B-500;
+//   // padding-inline: 1rem;
+// }
+
+.block-region .stablez-block-start-guideline.stablez-block-bg-transparent.card {
+  padding: #{fluid-clamp(32, 72)} 16px !important;
+  margin-top: 0;
+  margin-bottom: 0 !important;
+  background-color: $B-700;
+}
+
 .stablez-block-start-guideline {
-    padding-inline: 16px;
-    margin-top: 40px;
+  padding-inline: 16px;
 
-    .card-title {
-        font-size: 36px;
-        font-weight: 400;
+  .card-title {
+    font-size: 36px;
+    font-weight: 400;
+  }
+
+  .card-body {
+    padding: 0 !important;
+  }
+
+  .card-text {
+    margin-top: 0 !important;
+  }
+
+  .start-guideline {
+    //  For Heading
+    .tagline {
+      color: $N-0;
     }
 
-    .card-body {
-        padding: 0 !important;
+    .start-guideline-heading {
+      max-width: 640px;
     }
 
+    .start-guideline-heading h2 {
+      font-size: var(--text-32);
+      font-weight: 700;
+      color: $N-0;
+      line-height: var(--lh-base);
+      margin-bottom: 0;
+    }
 
+    .start-guideline-description {
+      font-size: var(--text-base);
+      line-height: var(--lh-standard);
+      color: $N-0;
+      p {
+        margin-bottom: 0;
+      }
+    }
+
+    .row {
+      padding-top: #{fluid-clamp(20, 40)};
+      column-gap: 1.5rem;
+      row-gap: 1rem;
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(23rem, 100%), 1fr));
+    }
+  }
+
+  .start-guideline-item {
+    padding: #{fluid-clamp(16, 24)};
+    text-align: start;
+    border-radius: 16px;
+    border: 1px solid #ffffff33;
+    background: #ffffff0d;
+    img {
+      width: #{fluid-clamp(40, 72)};
+      height: #{fluid-clamp(40, 72)};
+      display: none;
+    }
+
+    .start-guideline-number-wrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .start-guideline-number {
+      --size: #{fluid-clamp(48, 56)};
+      font-size: var(--text-xl);
+      line-height: var(--lh-base);
+      color: $N-0;
+      font-weight: 600;
+      background: $B-400;
+      border-radius: 999px;
+      width: var(--size);
+      height: var(--size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .start-guideline-step {
+      color: $B-50;
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1;
+      letter-spacing: 0.08em;
+    }
+
+    .description p {
+      font-size: 14px;
+      line-height: var(--lh-standard);
+      color: $N-50;
+      margin-bottom: 0;
+    }
+
+    .title {
+      color: $N-0;
+      font-size: #{fluid-clamp(16, 24)};
+      font-weight: 600;
+      line-height: var(--lh-base);
+      margin-bottom: #{fluid-clamp(4, 8)};
+      margin-top: 0;
+    }
+  }
+
+  @include mq(xl, min) {
     .start-guideline {
-        margin-bottom: 32px;
-
-        .row {
-            margin: 0;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(min(23rem, 100%), 1fr));
-            gap: 32px;
-        }
+      .row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
-
-    .start-guideline-item {
-        padding: 20px;
-        text-align: center;
-        box-shadow: 10px 10px 50px 3px rgba(95, 95, 99, 0.11);
-        border-radius: 12px;
-        background: $white;
-
-        img {
-            width: 72px;
-            height: 72px;
-        }
-
-        p {
-            color: $N-30;
-            font-size: 14px;
-            line-height: 1.4;
-        }
-
-        .title {
-            margin-top: 30px;
-            color: $N-40;
-            font-size: 22px;
-            line-height: 1.4;
-            font-weight: 500;
-        }
-    }
-
-    @include mq(sm, max) {
-        .block_stablez-start-guideline {
-            .card-title {
-                font-size: 24px;
-            }
-        }
-    }
-
-    @include mq(xl, min) {
-        .start-guideline {
-            .row {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-            }
-        }
-    }
+  }
 }

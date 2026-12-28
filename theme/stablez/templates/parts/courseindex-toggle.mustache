@@ -17,7 +17,7 @@
 {{!
     @template theme_stablez/parts/courseindex-toggle
 }}
-
+{{^hide_course_index}}
 {{#courseindex}}
     <div class="drawer-toggler drawer-left-toggle open-nav d-print-none">
         <button
@@ -35,3 +35,4 @@
         </button>
     </div>
 {{/courseindex}}
+{{/hide_course_index}}

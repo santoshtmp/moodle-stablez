@@ -1,0 +1,53 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+
+{{!
+    @template theme_stablez/mod_quiz/custom_check_quiz_result   
+}}
+
+<div class="custom-check-quiz-result result-{{result}}">
+
+    {{#ispass}}
+    <div class="title-wrapper">
+        <h3>{{#str}}quiz_pass_title,theme_stablez{{/str}}</h3>
+        <h3>{{#str}}quiz_pass_description,theme_stablez{{/str}}</h3>
+    </div>
+    {{/ispass}}
+
+    {{^ispass}}
+     <div class="title-wrapper">
+        <h3>{{#str}}quiz_fail_title,theme_stablez{{/str}}</h3>
+        <p>{{#str}}quiz_fail_description,theme_stablez{{/str}}</p>
+    </div>
+    {{/ispass}}
+
+    <div class="overall-mark">
+        <div class="score-wrap" result="{{result}}">
+        <div class="score">
+        <span class="mygrade">{{mygrade}}</span>/<span class="maxgrade">{{maxgrade}}</span>
+        </div>
+        <span class="percentage">{{percentage}}%</span>
+        </div>
+    </div>
+
+     {{^ispass}}
+     <div class="more-description">
+        <p>{{#str}}quiz_fail_more_description,theme_stablez{{/str}}</p>
+    </div>
+    {{/ispass}}
+
+</div>

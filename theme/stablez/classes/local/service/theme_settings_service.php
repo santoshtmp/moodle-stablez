@@ -32,6 +32,7 @@ namespace theme_stablez\local\service;
 defined('MOODLE_INTERNAL') || die();
 
 use core\output\theme_config;
+use local_stablezhelpers\local\stablezhelpers;
 use local_stablezhelpers\local\traits\StablezSingleton;
 use moodle_url;
 
@@ -268,9 +269,16 @@ class theme_settings_service {
                 }
             } else {
                 // Single static banner.
-                $templatecontext['banner_title_1']       = format_string($this->theme->settings->banner_title_1 ?? '');
+                $templatecontext['banner_title_1']       = format_text($this->theme->settings->banner_title_1 ?? '');
+                $templatecontext['banner_subtitle_1']    = format_text($this->theme->settings->banner_subtitle_1 ?? '');
+                $templatecontext['banner_tagline_1']     = format_text($this->theme->settings->banner_tagline_1 ?? '');
                 $templatecontext['banner_description_1'] = format_text($this->theme->settings->banner_description_1 ?? '');
                 $templatecontext['banner_image_1']       = $this->theme->setting_file_url('banner_image_1', 'banner_image_1');
+
+                $banner_image_tags_1 = $this->theme->settings->banner_image_tags_1 ?? '';
+                $tags = stablezhelpers::get_tag_line_list($banner_image_tags_1);
+                $templatecontext['is_banner_image_tags_1'] = !empty($tags);
+                $templatecontext['banner_image_tags_1'] = $tags;
             }
 
             // Optional login card overlay inside the hero.
@@ -302,6 +310,28 @@ class theme_settings_service {
             $PAGE->requires->css(new moodle_url('/theme/stablez/style/home-banner-popup.css'));
         }
 
+        $templatecontext['is_edit_mode'] = $PAGE->user_is_editing();
+        $templatecontext['edit_url'] = '/admin/settings.php?section=themesettingstablez#frontpage_setting_tab';
+
+        return $templatecontext;
+    }
+
+    /**
+     * Builds the template context for the login page.
+     *
+     * @return array
+     */
+    public function login_page_settings(): array {
+        $templatecontext = [];
+        $templatecontext['loginbackgroundimage'] = $this->theme->setting_file_url('loginbackgroundimage', 'loginbackgroundimage');
+        $templatecontext['custom_leftinstructions_check'] = (bool)($this->theme->settings->custom_leftinstructions_check ?? false);
+        $templatecontext['custom_leftinstructions_content'] = format_text($this->theme->settings->custom_leftinstructions_content ?? '');
+
+        $loginbackgroundimage_tags = $this->theme->settings->loginbackgroundimage_tags ?? '';
+        $tags = stablezhelpers::get_tag_line_list($loginbackgroundimage_tags);
+        $templatecontext['is_loginbackgroundimage_tags'] = !empty($tags);
+        $templatecontext['loginbackgroundimage_tags'] = $tags;
+
         return $templatecontext;
     }
 
@@ -317,6 +347,7 @@ class theme_settings_service {
      * }
      */
     public function start_guideline_settings(): array {
+        global $PAGE;
         $templatecontext = [];
         $templatecontext['start_guideline_heading'] = format_string($this->theme->settings->start_guideline_heading ?? '');
         $templatecontext['start_guideline_desc'] = format_string($this->theme->settings->start_guideline_desc ?? '');
@@ -327,14 +358,21 @@ class theme_settings_service {
 
         for ($i = 1; $i <= $item_count; $i++) {
             $image_key = "start_guideline_image_{$i}";
-            $image     = $this->theme->setting_file_url($image_key, $image_key);
-
-            $templatecontext['start_guideline'][$i - 1] = [
-                'image' => $image,
-                'title' => format_string($this->theme->settings->{"start_guideline_title_{$i}"} ?? ''),
-                'desc'  => format_text($this->theme->settings->{"start_guideline_desc_{$i}"} ?? ''),
-            ];
+            $image = $this->theme->setting_file_url($image_key, $image_key);
+            $title = format_string($this->theme->settings->{"start_guideline_title_{$i}"} ?? '');
+            $desc  = format_text($this->theme->settings->{"start_guideline_desc_{$i}"} ?? '');
+            if ($image || $title || $desc) {
+                $templatecontext['start_guideline'][$i - 1] = [
+                    'image' => $image,
+                    'title' => $title,
+                    'desc'  => $desc,
+                    'number' => format_string($i),
+                ];
+            }
         }
+
+        $templatecontext['is_edit_mode'] = $PAGE->user_is_editing();
+        $templatecontext['edit_url'] = '/admin/settings.php?section=themesettingstablez&tabtitle=theme-stablez-start-guideline#frontpage_setting_tab';
 
         return $templatecontext;
     }

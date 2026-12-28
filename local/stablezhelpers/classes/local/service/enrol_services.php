@@ -32,6 +32,7 @@ use context_course;
 use core\di;
 use core\clock;
 use local_stablezhelpers\local\stablezhelpers;
+use report_usercoursereports\user_data_handler;
 use stdClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -551,6 +552,7 @@ class enrol_services {
 
     /**
      * Returns the list of courses where the user is enrolled.
+     * it uses enrol_get_users_courses() function process
      *
      * @param int $userid User ID.
      * @param array $filterparam Filter parameters.
@@ -560,7 +562,9 @@ class enrol_services {
      *     - search (string) Search keyword in fullname/shortname.
      *     - page (int) Page number (0-indexed).
      *     - perpage (int) Number of records per page.
-     * @param bool $count Return count only.
+     *     - completionstatus (string) '', 'completed', or 'notcompleted'. Filters by course completion status.
+     *     - completedfrom (int) Completed date range start. Only applied when completionstatus is 'completed'.
+     *     - completedto (int) Completed date range end. Only applied when completionstatus is 'completed'.
      * @return array|int List of enrolled courses or count.
      */
     public static function get_enrol_courses($userid, $filterparam = []) {
@@ -576,7 +580,18 @@ class enrol_services {
         $sortdir = ($filterparam['sortdir'] ?? SORT_ASC) == SORT_ASC ? 'ASC' : 'DESC';
         $pagenumber = (int) ($filterparam['page'] ?? 0);
         $perpage = (int) ($filterparam['perpage'] ?? 0);
-        $returncount        = $filterparam['returncount'] ?? false;
+        $returncount = (bool)($filterparam['returncount'] ?? false);
+        $imgdefaultvalues = (bool)($filterparam['imgdefaultvalues'] ?? true);
+        $addenrollmentmethods = (bool)($filterparam['addenrollmentmethods'] ?? false);
+        $adduserenrolments = (bool)($filterparam['adduserenrolments'] ?? false);
+        $addresumecourse = (bool)($filterparam['addresumecourse'] ?? false);
+        $addcustomfields = (bool)($filterparam['addcustomfields'] ?? false);
+        $addcoursegroups = (bool)($filterparam['addcoursegroups'] ?? false);
+
+        // Completion status filter.
+        $completionstatus = $filterparam['completionstatus'] ?? ''; // '', 'completed', or 'notcompleted'.
+        $completedfrom = (int) ($filterparam['completedfrom'] ?? 0);
+        $completedto = (int) ($filterparam['completedto'] ?? 0);
 
         // Validate userid.
         if (empty($userid)) {
@@ -584,11 +599,17 @@ class enrol_services {
         }
 
         // Whitelist sortable fields to prevent SQL injection.
-        $allowedsortfields = ['fullname', 'shortname', 'startdate', 'timecreated', 'timemodified'];
+        $allowedsortfields = ['fullname', 'shortname', 'startdate', 'timecreated', 'timemodified', 'enrolldate'];
         if (!in_array($sortby, $allowedsortfields)) {
             $sortby = 'fullname';
         }
-        $orderby = "ORDER BY c.$sortby $sortdir";
+
+        if ($sortby === 'enrolldate') {
+            $sortby = 'enroltimecreated';
+            $orderby = "ORDER BY en.$sortby $sortdir";
+        } else {
+            $orderby = "ORDER BY c.$sortby $sortdir";
+        }
 
         // Build subquery where clause for user enrolment conditions.
         $subwhere = [];
@@ -620,32 +641,60 @@ class enrol_services {
             $params['search_shortname'] = '%' . $DB->sql_like_escape($search) . '%';
         }
 
+        // Completion status filter.
+        $completionjoin = '';
+        if ($completionstatus === 'completed') {
+            $completionjoin = "JOIN {course_completions} comp
+                              ON comp.course = c.id AND comp.userid = :completionuserid";
+            $params['completionuserid'] = $userid;
+            $mainwhere[] = "comp.timecompleted IS NOT NULL";
+
+            // Only apply completed date range when status is 'completed'.
+            if ($completedfrom) {
+                $mainwhere[] = "comp.timecompleted >= :completedfrom";
+                $params['completedfrom'] = $completedfrom;
+            }
+            if ($completedto) {
+                $mainwhere[] = "comp.timecompleted <= :completedto";
+                $params['completedto'] = $completedto + 24 * 3600;
+            }
+        } else if ($completionstatus === 'notcompleted') {
+            $completionjoin = "LEFT JOIN {course_completions} comp
+                              ON comp.course = c.id AND comp.userid = :completionuserid";
+            $params['completionuserid'] = $userid;
+            $mainwhere[] = "(comp.id IS NULL OR comp.timecompleted IS NULL)";
+        }
+
         $mainwhereclause = !empty($mainwhere) ? "WHERE " . implode(" AND ", $mainwhere) : "";
 
         // If only count is needed, return count.
-        $countsql = "SELECT COUNT(c.id)
-                FROM {course} c
-                JOIN (SELECT DISTINCT e.courseid
-                      FROM {enrol} e
-                      JOIN {user_enrolments} ue ON (ue.enrolid = e.id)
-                 $subwhereclause
-                   ) en ON (en.courseid = c.id)
-                $mainwhereclause";
+        $countsql = "SELECT COUNT(DISTINCT c.id)
+            FROM {course} c
+            JOIN (SELECT DISTINCT e.courseid
+                  FROM {enrol} e
+                  JOIN {user_enrolments} ue ON (ue.enrolid = e.id)
+             $subwhereclause
+               ) en ON (en.courseid = c.id)
+            $completionjoin
+            $mainwhereclause";
         $totalrecords = $DB->count_records_sql($countsql, $params);
         if ($returncount) {
             return $totalrecords;
         }
 
         // Final SQL to get enrolled courses with filters and sorting.
-        $sql = "SELECT c.*
-                FROM {course} c
-                JOIN (SELECT DISTINCT e.courseid
-                      FROM {enrol} e
-                      JOIN {user_enrolments} ue ON (ue.enrolid = e.id)
-                 $subwhereclause
-                   ) en ON (en.courseid = c.id)
-                $mainwhereclause
-          $orderby";
+        $completionselect = $completionstatus ? ', comp.timecompleted AS timecompleted' : '';
+        $sql = "SELECT c.*, en.enroltimecreated $completionselect
+            FROM {course} c
+            JOIN (SELECT e.courseid, MAX(ue.timecreated) AS enroltimecreated
+                  FROM {enrol} e
+                  JOIN {user_enrolments} ue ON (ue.enrolid = e.id)
+             $subwhereclause
+               GROUP BY e.courseid
+               ) en ON (en.courseid = c.id)
+            $completionjoin
+            $mainwhereclause
+      $orderby";
 
         // Pagination.
         $limitnum = 0;
@@ -673,35 +722,236 @@ class enrol_services {
                 'userid' => $userid,
             ]) ?: 0;
 
-            // Get user groups in the course.
-            $groups = groups_get_all_groups($course->id, $userid);
-
             // Arrange course data to return.
             $courseinfo = [
                 'id' => $course->id,
                 'category' => $course->category,
+                'datatype' => $course->category,
                 'shortname' => $course->shortname,
                 'fullname' => format_string($course->fullname),
                 'categoryname' => $categoryname,
                 'course_url' => stablezhelpers::get_moodle_url('/course/view.php', ['id' => $course->id], true),
-                'course_image_url' => course_service::get_course_image($course),
+                'course_image_url' => course_service::get_course_image($course, $imgdefaultvalues),
                 'category_url' => stablezhelpers::get_moodle_url('/course/index.php', ['categoryid' => $course->category], true),
                 'summary' => course_service::get_course_formatted_summary($course),
                 'format' => ['shortname' => $course->format, 'name' => get_string('pluginname', 'format_' . $course->format)],
                 'visible' => $course->visible,
                 'startdate' => $course->startdate,
                 'enddate' => $course->enddate,
-                'customfields' => course_service::get_course_customfields($course->id),
-                'enrolinstances' => self::get_enrol_instances($course->id),
                 'lastaccess' => $course->lastaccess,
-                'completion_progress' => course_service::get_course_completion_progress($course, $userid),
-                'groups' => $groups ? implode(", ", array_column($groups, 'name')) : '',
+                'progress' => course_service::get_course_completion_progress($course, $userid),
                 'enrolments' => self::get_course_user_enrolments($course->id, $userid),
                 'courseroles' => role_service::get_roles($userid, $context),
                 'certificate' => course_service::get_course_mod_customcert($course->id, $userid),
+                'is_enrolled' => true,
             ];
 
+            $courseinfo['course_percentage'] = $courseinfo['progress'];
+
+            if ($completionstatus === 'completed') {
+                $courseinfo['iscompletedcourse'] = true;
+                $courseinfo['timecompleted'] = $course->timecompleted ?? null;
+                $courseinfo['timecompleted_format'] = stablezhelpers::format_time($course->timecompleted);
+            }
+
+            if ($addcoursegroups) {
+                // Get user groups in the course.
+                $groups = groups_get_all_groups($course->id, $userid);
+                $courseinfo['groups'] = $groups ? implode(", ", array_column($groups, 'name')) : '';
+            }
+
+            if ($addenrollmentmethods) {
+                $courseinfo['enrolinstances'] = self::get_enrol_instances($course->id);
+            }
+
+            if ($addcustomfields) {
+                $courseinfo['addcustomfields'] = true;
+                $courseinfo['customfields'] = course_service::get_course_customfields($course->id, 'key_array');
+            }
+
+            if ($adduserenrolments) {
+                $usercourseenrolments = self::get_user_course_enrolments($userid, $course->id);
+                foreach ($usercourseenrolments as $key => &$enrolinstance) {
+                    $enrolinstance->timecreated_format = stablezhelpers::format_time($enrolinstance->timecreated);
+                }
+                $courseinfo['usercourseenrolments'] = $usercourseenrolments;
+            }
+
+            if ($addresumecourse) {
+                $resume_course = course_service::get_resume_course($course, $userid);
+                if ($resume_course && isset($resume_course['resume_course_url'])) {
+                    $courseinfo['resume_course_url'] = $resume_course['resume_course_url'];
+                    $courseinfo['current_cm_name'] = $resume_course['cmname'];
+                    $courseinfo['current_cm_section_name'] = get_section_name(
+                        $course,
+                        $resume_course['cmsectionnum']
+                    );
+                }
+            }
+
             // Add course info to the list.
+            $usercourselist[] = $courseinfo;
+        }
+
+        return [
+            'data' => $usercourselist,
+            'meta' => [
+                'totalrecords' => $totalrecords,
+                'page' => $pagenumber,
+                'perpage' => $perpage,
+                'totalpage' => ($limitnum > 0) ? ceil($totalrecords / $limitnum) : 1,
+                'datadisplaycount' => ($mycourses) ? count($mycourses) : 0,
+                'datafrom' => ($mycourses) ? $limitfrom + 1 : 0,
+                'datato' => ($mycourses) ? count($mycourses) + $limitfrom : 0,
+            ],
+        ];
+    }
+
+    /**
+     * Returns the list of courses where the user is not enrolled.
+     *
+     * @param int $userid User ID.
+     * @param array $filterparam Filter parameters.
+     *     - onlyactive (bool) Only treat active enrolments as enrolled.
+     *     - sortby (string) Sort field (fullname, shortname, startdate, timecreated, timemodified).
+     *     - sortdir (int) Sort direction (SORT_ASC, SORT_DESC).
+     *     - search (string) Search keyword in fullname/shortname.
+     *     - page (int) Page number (0-indexed).
+     *     - perpage (int) Number of records per page.
+     * @param bool $count Return count only.
+     * @return array|int List of unenrolled courses or count.
+     */
+    public static function get_unenrol_courses($userid, $filterparam = []) {
+        global $DB;
+
+        $usercourselist = [];
+
+        $params = [];
+        $onlyactive = $filterparam['onlyactive'] ?? false;
+        $search = trim($filterparam['search'] ?? '');
+        $sortby = $filterparam['sortby'] ?? 'fullname';
+        $sortdir = ($filterparam['sortdir'] ?? SORT_ASC) == SORT_ASC ? 'ASC' : 'DESC';
+        $pagenumber = (int) ($filterparam['page'] ?? 0);
+        $perpage = (int) ($filterparam['perpage'] ?? 0);
+        $returncount = $filterparam['returncount'] ?? false;
+        $imgdefaultvalues = $filterparam['imgdefaultvalues'] ?? true;
+        $addenrollmentmethods = $filterparam['addenrollmentmethods'] ?? false;
+        $addcustomfields = $filterparam['addcustomfields'] ?? false;
+        $addcoursegroups = $filterparam['addcoursegroups'] ?? false;
+
+        if (empty($userid)) {
+            return $returncount ? 0 : [];
+        }
+
+        $allowedsortfields = ['fullname', 'shortname', 'startdate', 'timecreated', 'timemodified'];
+        if (!in_array($sortby, $allowedsortfields)) {
+            $sortby = 'fullname';
+        }
+        $orderby = "ORDER BY c.$sortby $sortdir";
+
+        $params['userid'] = $userid;
+        $params['siteid'] = SITEID;
+
+        $notexistswhere = [
+            'e.courseid = c.id',
+            'ue.userid = :userid',
+        ];
+
+        if ($onlyactive) {
+            $notexistswhere[] = 'ue.status = :active';
+            $notexistswhere[] = 'e.status = :enabled';
+            $notexistswhere[] = 'ue.timestart < :now1';
+            $notexistswhere[] = '(ue.timeend = 0 OR ue.timeend > :now2)';
+            $params['now1'] = $params['now2'] = di::get(clock::class)->time();
+            $params['active'] = ENROL_USER_ACTIVE;
+            $params['enabled'] = ENROL_INSTANCE_ENABLED;
+        }
+
+        $notexistsclause = "NOT EXISTS (
+            SELECT 1
+              FROM {enrol} e
+              JOIN {user_enrolments} ue ON ue.enrolid = e.id
+             WHERE " . implode(' AND ', $notexistswhere) . ")";
+
+        $mainwhere = [
+            'c.id <> :siteid',
+            $notexistsclause,
+        ];
+
+        if ($search !== '') {
+            $mainwhere[] = '(' . $DB->sql_like('c.fullname', ':search_fullname') .
+                ' OR ' . $DB->sql_like('c.shortname', ':search_shortname') . ')';
+            $params['search_fullname'] = '%' . $DB->sql_like_escape($search) . '%';
+            $params['search_shortname'] = '%' . $DB->sql_like_escape($search) . '%';
+        }
+
+        $mainwhereclause = 'WHERE ' . implode(' AND ', $mainwhere);
+
+        $countsql = "SELECT COUNT(c.id)
+                FROM {course} c
+                $mainwhereclause";
+
+        $totalrecords = $DB->count_records_sql($countsql, $params);
+        if ($returncount) {
+            return $totalrecords;
+        }
+
+        $sql = "SELECT c.*
+                FROM {course} c
+                $mainwhereclause
+          $orderby";
+
+        $limitnum = 0;
+        $limitfrom = 0;
+        if ($perpage > 0) {
+            $limitnum = $perpage;
+            $limitfrom = $pagenumber * $perpage;
+        }
+
+        $mycourses = $DB->get_records_sql($sql, $params, $limitfrom, $limitnum);
+
+        foreach ($mycourses as $course) {
+            $context = context_course::instance($course->id, IGNORE_MISSING);
+
+            $coursecategories = $DB->get_record('course_categories', ['id' => $course->category]);
+            $categoryname = $coursecategories ? format_string($coursecategories->name) : '';
+
+            $course->lastaccess = $DB->get_field('user_lastaccess', 'timeaccess', [
+                'courseid' => $course->id,
+                'userid' => $userid,
+            ]) ?: 0;
+
+            $courseinfo = [
+                'id' => $course->id,
+                'category' => $course->category,
+                'datatype' => $course->category,
+                'shortname' => $course->shortname,
+                'fullname' => format_string($course->fullname),
+                'categoryname' => $categoryname,
+                'course_url' => stablezhelpers::get_moodle_url('/course/view.php', ['id' => $course->id], true),
+                'course_image_url' => course_service::get_course_image($course, $imgdefaultvalues),
+                'category_url' => stablezhelpers::get_moodle_url('/course/index.php', ['categoryid' => $course->category], true),
+                'summary' => course_service::get_course_formatted_summary($course),
+                'format' => ['shortname' => $course->format, 'name' => get_string('pluginname', 'format_' . $course->format)],
+                'visible' => $course->visible,
+                'startdate' => $course->startdate,
+                'enddate' => $course->enddate,
+                'lastaccess' => $course->lastaccess,
+                'is_enrolled' => false,
+            ];
+
+            if ($addcoursegroups) {
+                $groups = groups_get_all_groups($course->id, $userid);
+                $courseinfo['groups'] = $groups ? implode(", ", array_column($groups, 'name')) : '';
+            }
+            if ($addenrollmentmethods) {
+                $courseinfo['enrolinstances'] = self::get_enrol_instances($course->id);
+            }
+            if ($addcustomfields) {
+                $courseinfo['addcustomfields'] = true;
+                $courseinfo['customfields'] = course_service::get_course_customfields($course->id, 'key_array');
+            }
+
             $usercourselist[] = $courseinfo;
         }
 
@@ -970,9 +1220,7 @@ class enrol_services {
 
         foreach ($enrolinstances as $key => &$courseenrolinstance) {
             $courseenrolinstance->method_name = enrol_get_plugin($courseenrolinstance->enrol)->get_instance_name($courseenrolinstance);
-            $courseenrolinstance->status = \core_course\reportbuilder\local\formatters\enrolment::enrolment_status(
-                $courseenrolinstance->status ?? 1
-            );
+            $courseenrolinstance->status = $courseenrolinstance->status ?? 1;
             $get_role = role_service::get_role($courseenrolinstance->roleid);
             if ($get_role) {
                 $courseenrolinstance->role = $get_role;
@@ -1009,9 +1257,7 @@ class enrol_services {
         if ($userenrolments && is_array($userenrolments)) {
             foreach ($userenrolments as $key => &$enrolinstance) {
                 $enrolinstance->method_name = enrol_get_plugin($enrolinstance->enrol)->get_instance_name($enrolinstance);
-                $enrolinstance->status = \core_course\reportbuilder\local\formatters\enrolment::enrolment_status(
-                    $enrolinstance->ue_status ? 1 : ($enrolinstance->enrol_status ? 2 : 0)
-                );
+                $enrolinstance->status = $enrolinstance->ue_status ? 1 : ($enrolinstance->enrol_status ? 2 : 0);
             }
         }
 
@@ -1070,8 +1316,12 @@ class enrol_services {
      */
     public static function get_enrol_url($COURSE, $USER = null) {
         $enrol_url = false;
-        $coursecontext = context_course::instance($COURSE->id, IGNORE_MISSING);
-        $is_enrolled = is_enrolled($coursecontext, $USER);
+        $userid = $USER ? $USER->id : 0;
+        $is_enrolled = false;
+        if ($userid) {
+            $is_enrolled = self::is_enrolled($userid, $COURSE->id);
+        }
+
         if (!$is_enrolled) {
             $enrolinstances = enrol_get_instances((int)$COURSE->id, true);
             foreach ($enrolinstances as $key => $courseenrolinstance) {
@@ -1082,5 +1332,107 @@ class enrol_services {
             }
         }
         return $enrol_url;
+    }
+
+    /**
+     * Get total completed / not-completed course counts for a user based on
+     * course PROGRESS PERCENTAGE (100% = completed), not the course_completions table.
+     *
+     * Useful when course_completions is cron-dependent and you want an instant,
+     * activity-based signal instead. Only counts courses that have completion
+     * tracking enabled and at least one trackable activity.
+     *
+     * @param int $userid User ID.
+     * @param array $filterparam
+     *     - onlyactive (bool) Only active enrolments. Default true.
+     *     - returncounts (bool) If true (default), return counts only.
+     *                            If false, also return the course lists.
+     * @return array ['completed' => int, 'notcompleted' => int, 'totaltracked' => int, 'totalcourses' => int]
+     *         (plus 'completedcourses' / 'notcompletedcourses' arrays if returncounts is false)
+     */
+    public static function get_enrol_courses_progress_based($userid, $filterparam = []) {
+        $onlyactive = $filterparam['onlyactive'] ?? false;
+        $returncounts = $filterparam['returncounts'] ?? false;
+
+        $courses = enrol_get_users_courses($userid, $onlyactive, '*');
+
+        $countcompletedcourses = 0;
+        $countnotcompletedcourses = 0;
+        $completedcourses = [];
+        $notcompletedcourses = [];
+
+        foreach ($courses as $course) {
+            $completion_progress = course_service::get_course_completion_progress($course, $userid);
+            $course->course_url = stablezhelpers::get_moodle_url('/course/view.php', ['id' => $course->id], true);
+            $course->is_enrolled = true;
+            $course->progress = $completion_progress;
+
+            $resume_course = course_service::get_resume_course($course, $userid);
+            if ($resume_course && isset($resume_course['resume_course_url'])) {
+                $course->resume_course_url = $resume_course['resume_course_url'];
+                $course->current_cm_name = $resume_course['cmname'];
+                $course->current_cm_section_name = get_section_name(
+                    $course,
+                    $resume_course['cmsectionnum']
+                );
+            }
+
+            $usercourseenrolments = self::get_user_course_enrolments($userid, $course->id);
+            $enrolldate = '';
+            foreach ($usercourseenrolments as $key => $enrolinstance) {
+                $enrolldate = stablezhelpers::format_time($enrolinstance->timecreated);
+            }
+            $course->enrolldate = $enrolldate;
+
+            if ($completion_progress >= 100) {
+                $countcompletedcourses++;
+                if (!$returncounts) {
+                    $course->iscompletedcourse = true;
+                    $completedcourses[] = $course;
+                }
+            } else {
+                $countnotcompletedcourses++;
+                if (!$returncounts) {
+                    $course->isnotcompletedcourse = true;
+                    $notcompletedcourses[] = $course;
+                }
+            }
+        }
+
+        $result = [];
+        $result['countcompletedcourses'] = $countcompletedcourses;
+        $result['countnotcompletedcourses'] = $countnotcompletedcourses;
+        $result['totalcourses'] = count($courses);
+
+        if (!$returncounts) {
+            $result['completedcourses'] = $completedcourses;
+            $result['notcompletedcourses'] = $notcompletedcourses;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Returns user course enrolment information.
+     *
+     * @param int $enrolleduserid User ID of enrolled user.
+     * @param int $courseid Course ID.
+     * @return array User enrolment record.
+     */
+    public static function get_user_course_enrolments($enrolleduserid, $courseid) {
+        global $DB;
+        $query = 'SELECT enrol.enrol, ue.id, ue.status as ue_status,
+                        ue.timecreated, enrol.courseid, enrol.name,
+                        enrol.status as enrol_status
+            FROM {user_enrolments} ue
+            LEFT JOIN {enrol} enrol ON ue.enrolid = enrol.id
+            WHERE enrol.courseid = :courseid AND ue.userid = :userid
+            ';
+        $params = [
+            'courseid' => $courseid,
+            'userid' => $enrolleduserid,
+        ];
+        $userenrolments = $DB->get_records_sql($query, $params);
+        return $userenrolments;
     }
 }

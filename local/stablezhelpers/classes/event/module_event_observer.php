@@ -28,6 +28,7 @@
 namespace local_stablezhelpers\event;
 
 use local_stablezhelpers\datarepository\usermeta_datarepository;
+use local_stablezhelpers\local\service\course_service;
 use local_stablezhelpers\local\stablezhelpers;
 
 defined('MOODLE_INTERNAL') || die();
@@ -107,35 +108,9 @@ class module_event_observer {
      */
     public static function course_module_viewed(\core\event\course_module_viewed $event): void {
         try {
-            global $USER;
             $cmid = $event->contextinstanceid;
             $courseid = $event->courseid;
-
-            // Track module view if needed.
-            if ($courseid  && $cmid && $USER->id > 1) {
-                /** @var \context $coursecontext Course context instance. */
-                $coursecontext = \context_course::instance($courseid);
-                $is_enrolled = is_enrolled($coursecontext, $USER->id);
-                if ($is_enrolled) {
-                    $modinfo = get_fast_modinfo($courseid);
-                    $cm = $modinfo->get_cm($cmid);
-                    $dontallowedmodules = [
-                        'label',
-                        'url',
-                        'resource',
-                        'imscp',
-                    ];
-                    if ($cm->uservisible && !in_array($cm->modname, $dontallowedmodules, true)) {
-                        $key = 'stablez_resume_course';
-                        $data = json_decode(
-                            usermeta_datarepository::get($USER->id, $key),
-                            true
-                        );
-                        $data[$courseid] = $cmid;
-                        usermeta_datarepository::set($USER->id, $key, json_encode($data));
-                    }
-                }
-            }
+            course_service::set_resume_course($cmid, $courseid);
         } catch (\Throwable $th) {
             //throw $th;
         }

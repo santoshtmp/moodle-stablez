@@ -55,14 +55,14 @@
         ]
     }
 }}
-<nav class="header-navbar navbar fixed-top bg-body navbar-expand" aria-label="{{#str}}sitemenubar, admin{{/str}}">
+<nav class="header-navbar navbar fixed-top bg-body bg-white navbar-expand" aria-label="{{#str}}sitemenubar, admin{{/str}}">
     <div class="container-fluid container">
-        <button class="navbar-toggler aabtn d-block d-md-none px-1 my-1 border-0" data-toggler="drawers" data-action="toggle" data-target="theme_boost-drawers-primary">
+        <button class="navbar-toggler  aabtn d-block d-lg-none px-1 my-1 border-0" data-toggler="drawers" data-action="toggle" data-target="theme_boost-drawers-primary">
             <span class="navbar-toggler-icon"></span>
             <span class="visually-hidden">{{#str}}sidepanel, core{{/str}}</span>
         </button>
 
-        <a href="{{{ config.homeurl }}}" class="navbar-brand d-none d-md-flex align-items-center m-0 me-4 p-0 aabtn" style="min-height: 68px;">
+        <a href="{{{ config.homeurl }}}" class="navbar-brand d-none d-lg-flex align-items-center m-0 me-4 p-0 aabtn" style="min-height: 68px;">
 
             {{# output.get_logo_url_out }}
                 <img src="{{output.get_logo_url_out}}" class="logo me-1" alt="{{sitename}}">
@@ -90,14 +90,14 @@
             </ul>
         {{/output.page_heading_menu}}
 
-        <div id="usernavigation" class="navbar-nav ms-auto h-100">
+        <div id="usernavigation" class="navbar-nav  h-100">
             {{# output.search_box }}
                 {{{ output.search_box }}}
                 <div class="divider border-start h-75 align-self-center mx-1"></div>
             {{/output.search_box}}
             {{#langmenu}}
                 {{> theme_boost/language_menu }}
-                <div class="divider border-start h-75 align-self-center mx-1"></div>
+                <div class="divider border-start h-75 align-self-center mx-1 d-none"></div>
             {{/langmenu}}
             {{{ output.edit_switch }}}
             {{# output.navbar_plugin_output }}

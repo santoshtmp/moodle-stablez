@@ -43,7 +43,7 @@ defined('MOODLE_INTERNAL') || die();
  */
 $id = optional_param('id', 0, PARAM_INT);
 $type = optional_param('type', content_datarepository::DEFAULT_CONTENT_TYPE, PARAM_ALPHA);
-
+$type = empty($type) ? content_datarepository::DEFAULT_CONTENT_TYPE : $type;
 /**
  * ========================================================
  *              Prepare the page information.
@@ -53,7 +53,7 @@ $type = optional_param('type', content_datarepository::DEFAULT_CONTENT_TYPE, PAR
 /** @var \context $context */
 $context = \context_system::instance();
 // Get current page URL.
-$currentPageURL = page_manager::get_listing_page_url();
+$currentPageURL = page_manager::get_listing_page_url(['type' => $type]);
 // Set page title.
 $pagetitle = get_string('contentmanagement', 'local_stablezhelpers');
 
@@ -85,9 +85,28 @@ $PAGE->secondarynav->add(get_string('addnewcontent', 'local_stablezhelpers'), pa
  *     Get the data and display
  * ========================================================
  */
+$contenttypetabs = '';
+$contenttypetabs .= html_writer::start_div('d-flex gap-1');
+$contenttypetabs .= html_writer::start_div('content-type-page');
+$contenttypetabs .= html_writer::link(
+    page_manager::get_listing_page_url(['type' => 'page']),
+    'Page Lists',
+    ['class' => 'btn btn-' . ($type == 'page' ? 'primary' : 'secondary') . ' mb-3']
+);
+$contenttypetabs .= html_writer::end_div();
+
+$contenttypetabs .= html_writer::start_div('content-type-block');
+$contenttypetabs .= html_writer::link(
+    page_manager::get_listing_page_url(['type' => 'block']),
+    'Block Lists',
+    ['class' => 'btn btn-' . ($type == 'block' ? 'primary' : 'secondary') . ' mb-3']
+);
+$contenttypetabs .= html_writer::end_div();
+$contenttypetabs .= html_writer::end_div();
+
 // Add new content button.
 $addnewbutton = html_writer::link(
-    page_manager::get_action_page_url(),
+    page_manager::get_action_page_url(null, $type),
     get_string('addnewcontent', 'local_stablezhelpers'),
     ['class' => 'btn btn-primary mb-3']
 );
@@ -101,6 +120,7 @@ $contenttable = page_manager::get_content_table($currentPageURL);
  * ========================================================
  */
 echo $OUTPUT->header();
+echo $contenttypetabs;
 echo $addnewbutton;
 echo $contenttable;
 echo $OUTPUT->footer();

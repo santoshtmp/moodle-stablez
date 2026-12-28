@@ -88,7 +88,7 @@ class role_service {
             $contextids[] = $context->id;
             [$insqlcontextids, $inparams]  = $DB->get_in_or_equal($contextids, SQL_PARAMS_NAMED, 'rolectx');
 
-            $sql = "SELECT DISTINCT r.id, r.shortname, r.name, ra.contextid as contextid
+            $sql = "SELECT DISTINCT ra.id AS id, r.id AS roleid, r.shortname, r.name, ra.contextid AS contextid
                       FROM {role_assignments} ra
                       JOIN {role} r ON ra.roleid = r.id
                      WHERE ra.userid = :userid
@@ -102,8 +102,9 @@ class role_service {
             $roles = $DB->get_records_sql($sql, $params);
 
             foreach ($roles as $role) {
+                $role->id = (int) $role->roleid;
                 $roles_data[] = [
-                    'roleid' => (int) $role->id,
+                    'roleid' => (int) $role->roleid,
                     'shortname' => $role->shortname,
                     'name' => $role->name ?: role_get_name($role),
                     'contextid' => (int) $role->contextid,
@@ -126,7 +127,7 @@ class role_service {
         // CASE 2: userid only provided (no context)
         // Get all roles assigned to user across all contexts
         if ($userid && empty($context)) {
-            $sql = "SELECT DISTINCT r.id, r.shortname, r.name, ra.contextid as contextid
+            $sql = "SELECT DISTINCT ra.id AS id, r.id AS roleid, r.shortname, r.name, ra.contextid AS contextid
                       FROM {role_assignments} ra
                       JOIN {role} r ON ra.roleid = r.id
                      WHERE ra.userid = :userid
@@ -136,8 +137,9 @@ class role_service {
             $roles = $DB->get_records_sql($sql, $params);
 
             foreach ($roles as $role) {
+                $role->id = (int) $role->roleid;
                 $roles_data[] = [
-                    'roleid' => (int) $role->id,
+                    'roleid' => $role->id,
                     'shortname' => $role->shortname,
                     'name' => $role->name ?: role_get_name($role),
                     'contextid' => (int) $role->contextid,

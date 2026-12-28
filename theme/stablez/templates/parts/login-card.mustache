@@ -17,61 +17,66 @@
 {{!
     @template theme_stablez/parts/login-card
 }}
+<div class="login-card-wrapper">
+    <div class="site-description">{{#str}}site_description, theme_stablez{{/str}}</div>
+    <div class="login-card">
+        <h1 class="login-card-title">{{#str}}login_title, theme_stablez{{/str}}</h1>
+        <div class="description py-3">{{#str}}login_description, theme_stablez{{/str}}</div>
+        {{#maintenance}}
+            <div class="alert alert-danger login-maintenance">
+                {{{maintenance}}}
+            </div>
+        {{/maintenance}}
+        <div class="login-form-wrapper">
+        <form class="login-form" action="{{loginurl}}" method="POST" role="form">
+            <input type="hidden" name="logintoken" value="{{logintoken}}">
+            <label for="username">
+                {{^canloginbyemail}}
+                    {{#str}}username{{/str}}
+                {{/canloginbyemail}}
+                {{#canloginbyemail}}
+                {{#str}}username{{/str}} / {{#str}}email{{/str}}
+                {{/canloginbyemail}}
+            </label>
+            <div class="input-group">
+                <input type="text" class="form-control" id="username" name="username" placeholder="{{#str}}write_down, theme_stablez{{/str}}" required />
+            </div>
 
-<div class="login-card">
-    <h3>{{#str}}login, theme_stablez{{/str}}</h3>
-    {{#maintenance}}
-        <div class="alert alert-danger login-maintenance">
-            {{{maintenance}}}
-        </div>
-    {{/maintenance}}
-    <form class="login-form" action="{{loginurl}}" method="POST" role="form">
-        <input type="hidden" name="logintoken" value="{{logintoken}}">
-        <label for="username">
-            {{^canloginbyemail}}
-                {{#str}}username{{/str}}
-            {{/canloginbyemail}}
-            {{#canloginbyemail}}
-            {{#str}}username{{/str}} / {{#str}}email{{/str}}
-            {{/canloginbyemail}}
-        </label>
-        <div class="input-group">
-            <input type="text" class="form-control" id="username" name="username" placeholder="{{#str}}write_down, theme_stablez{{/str}}" required />
+            <label for="password">{{#str}}password{{/str}}</label>
+            <div class="input-group">
+                <input type="password" class="form-control" id="password" name="password" placeholder="{{#str}}write_down, theme_stablez{{/str}}" required />
+            </div>
+            
+            <p class="forget-password"><a href="{{{ config.wwwroot }}}/login/forgot_password.php">{{#str}}forget_password, theme_stablez{{/str}}</a></p>
+
+            <div class="sign-up-btn">
+                <button type="submit" class="btn btn-primary text-white"> {{#str}}login, theme_stablez{{/str}}
+                    <img src="{{{config.wwwroot}}}/theme/stablez/pix/icons/arrow-right.svg" alt="right-arrow">
+                </button>
+            </div>
+        </form>
+
+        {{#output.has_identity_providers}}
+            <h5 class="mt-2">{{#str}} potentialidps, auth {{/str}}</h5>
+            <div class="potentialidplist" class="m-t-1">
+                {{#output.get_identity_providers}}
+                    <div class="potentialidp">
+                        <a href="{{{url}}}" title={{#quote}}{{name}}{{/quote}} class="btn btn-secondary btn-block">
+                        {{#iconurl}}
+                            <img src="{{iconurl}}" alt="" width="24" height="24"/>
+                        {{/iconurl}}
+                        {{name}}
+                        </a>
+                    </div>
+                {{/output.get_identity_providers}}
+            </div>
+        {{/output.has_identity_providers}}
+        {{#cansignup}}
+        <p class="create-account">{{#str}}dont_have_an_account, theme_stablez{{/str}}
+            <a class="btn btn-register" href="{{{ config.wwwroot }}}/login/signup.php?">{{#str}}Create_an_account, theme_stablez{{/str}}</a>
+        </p>
+        {{/cansignup}}
         </div>
 
-        <label for="password">{{#str}}password{{/str}}</label>
-        <div class="input-group">
-            <input type="password" class="form-control" id="password" name="password" placeholder="{{#str}}write_down, theme_stablez{{/str}}" required />
-        </div>
-        
-        <p class="forget-password"><a href="{{{ config.wwwroot }}}/login/forgot_password.php">{{#str}}forget_password, theme_stablez{{/str}}</a></p>
-
-        <div class="sign-up-btn">
-            <button type="submit" class="btn btn-primary"> {{#str}}login, theme_stablez{{/str}}
-                <img src="{{{config.wwwroot}}}/theme/stablez/pix/icons/arrow-right.svg" alt="right-arrow">
-            </button>
-        </div>
-    </form>
-
-    {{#output.has_identity_providers}}
-        <h5 class="mt-2">{{#str}} potentialidps, auth {{/str}}</h5>
-        <div class="potentialidplist" class="m-t-1">
-            {{#output.get_identity_providers}}
-                <div class="potentialidp">
-                    <a href="{{{url}}}" title={{#quote}}{{name}}{{/quote}} class="btn btn-secondary btn-block">
-                    {{#iconurl}}
-                        <img src="{{iconurl}}" alt="" width="24" height="24"/>
-                    {{/iconurl}}
-                    {{name}}
-                    </a>
-                </div>
-            {{/output.get_identity_providers}}
-        </div>
-    {{/output.has_identity_providers}}
-    {{#cansignup}}
-    <p class="create-account">{{#str}}dont_have_an_account, theme_stablez{{/str}}
-        <a class="btn btn-register" href="{{{ config.wwwroot }}}/login/signup.php?">{{#str}}Create_an_account, theme_stablez{{/str}}</a>
-    </p>
-    {{/cansignup}}
-
+    </div>
 </div>

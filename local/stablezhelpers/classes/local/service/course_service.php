@@ -29,10 +29,13 @@
 namespace local_stablezhelpers\local\service;
 
 use completion_info;
+use context_system;
 use core_completion\progress;
 use core_course_list_element;
+use core_text;
 use course_modinfo;
 use local_stablezhelpers\datarepository\coursemeta_datarepository;
+use local_stablezhelpers\datarepository\usermeta_datarepository;
 use local_stablezhelpers\local\stablezhelpers;
 use local_stablezhelpers\local\service\enrol_services;
 use moodle_url;
@@ -49,10 +52,10 @@ class course_service {
      * Returns user progress percentage in a course.
      *
      * @param stdClass $course Course object.
-     * @param int $enrolleduserid User ID of enrolled user.
+     * @param int|null $enrolleduserid User ID of enrolled user.
      * @return int User course progress percentage (0-100).
      */
-    public static function get_course_completion_progress($course, $enrolleduserid) {
+    public static function get_course_completion_progress($course, $enrolleduserid = null) {
         global $CFG;
 
         require_once("$CFG->libdir/completionlib.php");
@@ -390,31 +393,26 @@ class course_service {
     /**
      * Get compact card info for a course (summary, image, enrolment).
      *
-     * @param int $courseid Course ID.
-     * @param bool $defaultvalues Whether to include default images if missing.
+     * @param int|stdClass $courseid Course ID or course object.
+     * @param bool $imgdefaultvalues Whether to include default images if missing.
+     * @param bool $addenrollmentmethods Whether to include enrolment methods.
+     * @param bool $addcustomfields Whether to include custom fields.
      * @return array|false Course card info or false if course does not exist.
      */
-    public static function course_card_info($courseid, $defaultvalues = false) {
+    public static function course_card_info($courseid, $imgdefaultvalues = false, $addenrollmentmethods = false, $addcustomfields = false) {
         global $DB, $OUTPUT;
         $courseinfo = [];
 
-        if ($DB->record_exists('course', ['id' => $courseid])) {
-            $course = $DB->get_record('course', ['id' => $courseid]);
-            $coursecategories = $DB->get_record('course_categories', ['id' => $course->category]);
+        if (is_object($courseid) && !empty($courseid->id)) {
+            $course = $courseid;
+        } else if (is_numeric($courseid) && (int)$courseid > 0 && $DB->record_exists('course', ['id' => (int)$courseid])) {
+            $course = $DB->get_record('course', ['id' => (int)$courseid]);
+        } else {
+            return false;
+        }
 
-            // ... get course enrolment plugin instance.
-            $enrollmentmethods = [];
-            $index = 0;
-            $enrolinstances = enrol_get_instances((int)$course->id, true);
-            foreach ($enrolinstances as $key => $courseenrolinstance) {
-                $enrollmentmethods[$index]['enrol'] = $courseenrolinstance->enrol;
-                $enrollmentmethods[$index]['name'] = ($courseenrolinstance->name) ?: $courseenrolinstance->enrol;
-                $enrollmentmethods[$index]['cost'] = $courseenrolinstance->cost;
-                $enrollmentmethods[$index]['currency'] = $courseenrolinstance->currency;
-                $enrollmentmethods[$index]['roleid'] = $courseenrolinstance->roleid;
-                $enrollmentmethods[$index]['role_name'] = '';
-                $index++;
-            }
+        if ($course) {
+            $coursecategories = $DB->get_record('course_categories', ['id' => $course->category]);
 
             $rep = ["</p>", "<br>", "</div>"];
             $summary = str_replace($rep, " ", $course->summary);
@@ -434,12 +432,34 @@ class course_service {
             $courseinfo['course_url'] = stablezhelpers::get_moodle_url('/course/view.php', ['id' => $course->id], true);
             $courseinfo['category_url'] = stablezhelpers::get_moodle_url('/course/index.php', ['categoryid' => $course->category], true);
             $courseinfo['enrollment_url'] = stablezhelpers::get_moodle_url('/enrol/index.php', ['id' => $course->id], true);
-            $courseinfo['course_image_url'] = self::get_course_image($course, $defaultvalues);
+            $courseinfo['course_image_url'] = self::get_course_image($course, $imgdefaultvalues);
             $courseinfo['summary'] = self::get_course_formatted_summary($course);
             $courseinfo['short_summary'] = $summary;
             $courseinfo['arrow-right'] = $OUTPUT->image_url('icons/arrow-right', 'theme_stablez');
-            $courseinfo['enrollment_methods'] = $enrollmentmethods;
             $courseinfo['visible'] = (int)$course->visible;
+
+            if ($addcustomfields) {
+                $courseinfo['addcustomfields'] = true;
+                $courseinfo['customfields'] = self::get_course_customfields($course->id, 'key_array');
+            }
+
+            if ($addenrollmentmethods) {
+                $courseinfo['addenrollmentmethods'] = true;
+                // ... get course enrolment plugin instance.
+                $enrollmentmethods = [];
+                $index = 0;
+                $enrolinstances = enrol_get_instances((int)$course->id, true);
+                foreach ($enrolinstances as $key => $courseenrolinstance) {
+                    $enrollmentmethods[$index]['enrol'] = $courseenrolinstance->enrol;
+                    $enrollmentmethods[$index]['name'] = ($courseenrolinstance->name) ?: $courseenrolinstance->enrol;
+                    $enrollmentmethods[$index]['cost'] = $courseenrolinstance->cost;
+                    $enrollmentmethods[$index]['currency'] = $courseenrolinstance->currency;
+                    $enrollmentmethods[$index]['roleid'] = $courseenrolinstance->roleid;
+                    $enrollmentmethods[$index]['role_name'] = '';
+                    $index++;
+                }
+                $courseinfo['enrollment_methods'] = $enrollmentmethods;
+            }
 
             return $courseinfo;
         }
@@ -486,7 +506,7 @@ class course_service {
      *     string $search             Search keyword in fullname/shortname (default '').
      *     array  $categoryids        Category IDs to filter by (default []).
      *     string $courseformat       Course format filter (default '').
-     *     string $coursevisibility   Course visibility: 'show', 'hide', or 'all' (default '').
+     *     string $coursevisibility   Course visibility: 'show', 'hide', or 'all' (default 'show').
      *     string $enrolmethod        Enrolment method filter (default '').
      *     int    $createdfrom        Created from timestamp (default 0).
      *     int    $createdto          Created to timestamp (default 0).
@@ -526,13 +546,18 @@ class course_service {
         $returncount    = $filterparam['returncount'] ?? false;
 
         $timestamp = (bool) ($filterparam['timestamp'] ?? true);
-        $defaultvalues = (bool) ($filterparam['defaultvalues'] ?? false);
+        $defaultimgonnull = (bool) ($filterparam['defaultimgonnull'] ?? false);
         $addparticipantcount = (bool) ($filterparam['addparticipantcount'] ?? false);
         $addactivitiescount = (bool) ($filterparam['addactivitiescount'] ?? false);
         $addcourseaccessusercount = (bool) ($filterparam['addcourseaccessusercount'] ?? false);
         $addenrolinstances = (bool) ($filterparam['addenrolinstances'] ?? false);
         $addcoursegroups = (bool) ($filterparam['addcoursegroups'] ?? false);
         $addcustomnamevalueformat = (bool) ($filterparam['addcustomnamevalueformat'] ?? false);
+        $addrolecounts = (bool) ($filterparam['addrolecounts'] ?? false);
+        $addcustomfields = (bool) ($filterparam['addcustomfields'] ?? false);
+        $addenrollmentmethods = (bool) ($filterparam['addenrollmentmethods'] ?? false);
+        $apply_course_card_info = (bool) ($filterparam['apply_course_card_info'] ?? false);
+        $applycoursevisibilitycap = (bool) ($filterparam['applycoursevisibilitycap'] ?? false);
 
         // Pagination.
         if ($download) {
@@ -549,12 +574,13 @@ class course_service {
 
         // Search by text.
         if ($searchcourse) {
+            $searchcourse = core_text::strtolower($searchcourse);
             $sqlparams['search_fullname'] = "%" . $DB->sql_like_escape($searchcourse) . "%";
             $sqlparams['search_shortname'] = "%" . $DB->sql_like_escape($searchcourse) . "%";
             $wherecondition[] = '( ' .
-                $DB->sql_like('c.fullname', ':search_fullname') .
+                $DB->sql_like('LOWER(c.fullname)', ':search_fullname') .
                 ' OR ' .
-                $DB->sql_like('c.shortname', ':search_shortname') .
+                $DB->sql_like('LOWER(c.shortname)', ':search_shortname') .
                 ' )';
         }
 
@@ -577,11 +603,21 @@ class course_service {
             $wherecondition[] = 'c.format = :courseformat';
         }
         // Search by course visibility.
-        if ($coursevisibility && $coursevisibility !== 'all') {
+        if (!$applycoursevisibilitycap && $coursevisibility && $coursevisibility !== 'all') {
             $coursevisibility = ($coursevisibility === 'show') ? 1 : 0;
             $sqlparams['coursevisibility'] = $coursevisibility;
             $wherecondition[] = 'c.visible = :coursevisibility';
         }
+
+        if ($applycoursevisibilitycap) {
+            $canviewhiddencourses = has_capability('moodle/course:viewhiddencourses', \context_system::instance());
+            if (!$canviewhiddencourses) {
+                // User cannot view hidden courses.
+                $sqlparams['coursevisibility'] = 1;
+                $wherecondition[] = 'c.visible = :coursevisibility';
+            }
+        }
+
         // Search by enrolment method.
         if ($enrolmethod && $enrolmethod != 'all') {
             $sqlparams['enrolmethod'] = $enrolmethod;
@@ -707,7 +743,7 @@ class course_service {
         }
 
         // Final SQL query and execute.
-        $sqlquery = "SELECT " . $selectfields .
+        $sqlquery = "SELECT DISTINCT " . $selectfields .
             " FROM {course} c " .
             $joinapply .
             $whereapply .
@@ -716,25 +752,38 @@ class course_service {
         $records = $DB->get_records_sql($sqlquery, $sqlparams, $limitfrom, $limitnum);
 
         // 
-        $courseids = array_column($records, 'id');
-        $rolemap = role_service::get_course_role_user_counts($courseids);
+        if ($addrolecounts) {
+            $courseids = array_keys($records);
+            $rolemap = role_service::get_course_role_user_counts($courseids);
+        }
 
         // Create return value.
         $allcoursesinfo = [];
         foreach ($records as $record) {
-            $allcoursesinfo['data'][] = self::build_course_info(
-                $record,
-                [
-                    'timestamp' => $timestamp,
-                    'defaultvalues' => $defaultvalues,
-                    'addparticipantcount' => $addparticipantcount,
-                    'addactivitiescount' => $addactivitiescount,
-                    'addcourseaccessusercount' => $addcourseaccessusercount,
-                    'addenrolinstances' => $addenrolinstances,
-                    'addcoursegroups' => $addcoursegroups,
-                    'addcustomnamevalueformat' => $addcustomnamevalueformat,
-                ]
-            ) + ['rolecounts' => $rolemap[$record->id] ?? []];
+            $course_info = [];
+            if ($apply_course_card_info) {
+                $course_info = self::course_card_info($record, $defaultimgonnull, $addenrollmentmethods, $addcustomfields);
+            } else {
+                $course_info = self::build_course_info(
+                    $record,
+                    [
+                        'timestamp' => $timestamp,
+                        'defaultimgonnull' => $defaultimgonnull,
+                        'addparticipantcount' => $addparticipantcount,
+                        'addactivitiescount' => $addactivitiescount,
+                        'addcourseaccessusercount' => $addcourseaccessusercount,
+                        'addenrolinstances' => $addenrolinstances,
+                        'addcoursegroups' => $addcoursegroups,
+                        'addcustomnamevalueformat' => $addcustomnamevalueformat,
+                        'addcustomfields' => $addcustomfields,
+                        'addenrollmentmethods' => $addenrollmentmethods,
+                    ]
+                );
+                if ($addrolecounts) {
+                    $course_info['rolecounts'] = $rolemap[$record->id] ?? [];
+                }
+            }
+            $allcoursesinfo['data'][] = $course_info;
         }
 
         // Meta information.
@@ -751,7 +800,6 @@ class course_service {
 
         return $allcoursesinfo;
     }
-
 
     /**
      * Builds a structured course information object based on provided filters.
@@ -785,13 +833,14 @@ class course_service {
 
         // Get parameters.
         $timestamp = (bool) ($filterparam['timestamp'] ?? true);
-        $defaultvalues = (bool) ($filterparam['defaultvalues'] ?? false);
+        $defaultimgonnull = (bool) ($filterparam['defaultimgonnull'] ?? false);
         $addparticipantcount = (bool) ($filterparam['addparticipantcount'] ?? false);
         $addactivitiescount = (bool) ($filterparam['addactivitiescount'] ?? false);
         $addcourseaccessusercount = (bool) ($filterparam['addcourseaccessusercount'] ?? false);
         $addenrolinstances = (bool) ($filterparam['addenrolinstances'] ?? false);
         $addcoursegroups = (bool) ($filterparam['addcoursegroups'] ?? false);
         $addcustomnamevalueformat = (bool) ($filterparam['addcustomnamevalueformat'] ?? false);
+        $addcustomfields = (bool) ($filterparam['addcustomfields'] ?? false);
 
         /** @var \context $context Course context instance. */
         $context = \context_course::instance($course->id, IGNORE_MISSING);
@@ -821,7 +870,7 @@ class course_service {
             'category' => $course->category,
             'categoryname' => format_string($course->categoryname ?? ''),
             'course_url' => stablezhelpers::get_moodle_url('/course/view.php', ['id' => $course->id], true, true),
-            'course_image_url' => self::get_course_image($course, $defaultvalues),
+            'course_image_url' => self::get_course_image($course, $defaultimgonnull),
             'category_url' => stablezhelpers::get_moodle_url('/course/index.php', ['categoryid' => $course->category], true),
             'enrollment_url' => stablezhelpers::get_moodle_url('/enrol/index.php', ['id' => $course->id], true),
             'participant_url' => stablezhelpers::get_moodle_url('/user/index.php', ['id' => $course->id], true),
@@ -836,12 +885,17 @@ class course_service {
             'enddate' => ($timestamp) ? $course->enddate : stablezhelpers::format_time($course->enddate),
             'timecreated' => ($timestamp) ? $course->timecreated : stablezhelpers::format_time($course->timecreated),
             'timemodified' => ($timestamp) ? $course->timemodified : stablezhelpers::format_time($course->timemodified),
-            'customfields' => self::get_course_customfields($course->id),
             'groupmode' => self::get_groupmode_name()[$course->groupmode],
             'numsections' => $numsections,
             'course_created_by' => coursemeta_datarepository::get($course->id, 'course_created_by') ?: 0,
             'course_updated_by' => coursemeta_datarepository::get($course->id, 'course_updated_by') ?: 0,
         ];
+
+        // Add customon fields 
+        if ($addcustomfields) {
+            $courseInfo['addcustomfields'] = true;
+            $courseInfo['customfields'] = self::get_course_customfields($course->id);
+        }
 
         // Add custom fields in shortname => value format.
         if ($addcustomnamevalueformat) {
@@ -884,5 +938,90 @@ class course_service {
 
         // Return final info.
         return $courseInfo;
+    }
+
+    public static function set_resume_course($cmid, $courseid, $user = null) {
+        global $USER;
+        if (empty($user)) {
+            $user = $USER;
+        }
+        // Track module view if needed.
+        if ($courseid  && $cmid && $user->id > 1) {
+            /** @var \context $coursecontext Course context instance. */
+            $coursecontext = \context_course::instance($courseid);
+            $is_enrolled = is_enrolled($coursecontext, $user->id);
+            if ($is_enrolled) {
+                $modinfo = get_fast_modinfo($courseid);
+                $cm = $modinfo->get_cm($cmid);
+                $dontallowedmodules = [
+                    'label',
+                    'url',
+                    'resource',
+                    'imscp',
+                ];
+                if ($cm->uservisible && !in_array($cm->modname, $dontallowedmodules, true)) {
+                    $key = 'stablez_resume_course';
+                    $data = json_decode(
+                        usermeta_datarepository::get($user->id, $key),
+                        true
+                    );
+                    $data[$courseid] = $cmid;
+                    usermeta_datarepository::set($user->id, $key, json_encode($data));
+                }
+            }
+        }
+    }
+
+    /**
+     * Get resume course data for a user, if they have a saved course module to resume in the given course.
+     *
+     *
+     * @param stdClass $course Course object. Must have at least the 'id' property.
+     * @param stdClass|int|null $user Optional. The user to check, as a full user object, a userid,
+     *     or null/empty to use the current $USER. Default null (current user).
+     * @return array|null Associative array with keys:
+     *     - cmid (int) The course module id to resume.
+     *     - cmname (string) The course module's name.
+     *     - cmsectionnum (int) The section number the module belongs to.
+     *     - resume_course_url (moodle_url) URL to resume the course module.
+     *     Returns null if there's no saved resume state, or the saved module is no longer visible
+     *     to the user.
+     */
+    public static function get_resume_course($course, $user = null) {
+        global $USER;
+
+        // Normalize $user to accept: null/empty, a userid (int), or a user object.
+        if (empty($user)) {
+            $userid = $USER->id;
+        } else if (is_object($user)) {
+            $userid = $user->id ?? $USER->id;
+        } else {
+            $userid = (int) $user;
+        }
+
+        // Get the resume course URL if the user has a saved course module to resume.
+        $resume_course = json_decode(
+            usermeta_datarepository::get($userid, 'stablez_resume_course'),
+            true
+        );
+        $resume_course_cmid = $resume_course[$course->id] ?? null;
+        try {
+            if ($resume_course_cmid) {
+                $cm = get_fast_modinfo($course)->get_cm($resume_course_cmid);
+                if ($cm && $cm->uservisible && !$cm->deletioninprogress && $cm->url) {
+                    $resumecoursedata = [];
+                    $resumecoursedata['cmid'] = $resume_course_cmid;
+                    $resumecoursedata['cmname'] = $cm->name;
+                    $resumecoursedata['cmsectionnum'] = $cm->sectionnum;
+                    $resumecoursedata['resume_course_url'] = $cm->url;
+                    return $resumecoursedata;
+                }
+            }
+        } catch (\Throwable $th) {
+            //throw $th;
+        }
+
+
+        return null;
     }
 }

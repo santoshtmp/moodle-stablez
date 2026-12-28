@@ -1,0 +1,51 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_stablezhelpers/content/view
+
+    Template for displaying content view page.
+
+    Example context (json):
+    {
+        "content": {
+            "title": "Sample Content",
+            "content": "<p>This is sample content.</p>",
+            "contentformat": "1",
+            "contenttype": "page",
+            "status": "1",
+            "id": "1"
+        },
+        "authorname": "John Doe",
+        "contenttypelabel": "Page"
+    }
+}}
+
+<div class="content-view-page stablez-about-us about-us ">  
+    {{! Content body }}
+
+
+    {{! Content image }}
+    {{#content.image_url}}
+    <div class="content-image">
+        <div class="image-wrap">
+         {{#content.image_url}}
+            <img src="{{url}}" alt="{{alt}}">
+            {{/content.image_url}}
+         </div>
+       </div>
+    {{/content.image_url}}
+</div>

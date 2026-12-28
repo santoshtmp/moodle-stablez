@@ -32,23 +32,177 @@
 
 // Course card background
 
-.page-content:has(#frontpage-available-course-list) {
-  background: $B-0;
+#page-content:has(#frontpage-available-course-list) {
+  background: $N-50;
 }
 
-#frontpage-available-course-list {
-  h2 {
-    font-size: 36px;
-    font-weight: 600;
-    color: $N-50;
-    margin-bottom: 24px;
+#page-content #frontpage-available-course-list {
+  padding-block: #{fluid-clamp(24, 80)};
+
+  > h2 {
+    display: none;
+    // margin-bottom: #{fluid-clamp(16, 24)};
   }
 }
 
-@media (max-width: 640px) {
-  #frontpage-available-course-list {
-    h2 {
-      font-size: 28px;
+.available-course-header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: #{fluid-clamp(12, 16)};
+  align-items: end;
+  margin-bottom: #{fluid-clamp(20, 40)};
+}
+
+#frontpage-available-course-list .course-header-title {
+  margin-bottom: 8px;
+  font-size: var(--text-32);
+  color: $N-900;
+  font-weight: 700;
+  line-height: var(--lh-base);
+}
+
+.course-header-desc {
+  color: $N-700;
+  font-size: var(--text-base);
+  line-height: var(--lh-standard);
+  margin-bottom: 0;
+}
+.more-link.course-header-link > a {
+  font-weight: 600;
+  font-size: 14px;
+  color: $B-500;
+  line-height: var(--lh-standard);
+
+  &:after {
+    height: 14px;
+    width: 14px;
+  }
+}
+
+// #frontpage-available-course-list {
+//   h2 {
+//     font-size: 36px;
+//     font-weight: 600;
+//     color: $N-50;
+//     margin-bottom: 24px;
+//   }
+// }
+
+// @media (max-width: 640px) {
+//   #frontpage-available-course-list {
+//     h2 {
+//       font-size: 28px;
+//     }
+//   }
+// }
+
+//  For recommended and enrolled courses
+
+.stablez-block:has(.block-stablez-course-list.course-catalog) {
+  border: none;
+  // margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0;
+  background: transparent;
+}
+
+.stablez-block-my-course-list:has(.enrolled-courses) .enrolled-courses {
+  display: grid;
+
+  .more-link,
+  .course-catalog-title {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  // .enrolled-courses {
+  // }
+
+  .more-link {
+    display: flex;
+    justify-content: end;
+    pointer-events: none;
+    position: relative;
+    top: 3px;
+    align-items: start;
+
+    > a {
+      pointer-events: auto;
+      font-weight: 600;
+      color: $B-500;
+      font-size: #{fluid-clamp(14, 16)};
+      line-height: var(--lh-standard);
     }
+  }
+}
+
+.more-link > a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: $B-500;
+
+  &:after {
+    content: "";
+    display: inline-flex;
+    mask: url(/theme/stablez/pix/icons/right-arrow.svg) no-repeat;
+    width: #{fluid-clamp(14, 16)};
+    background-color: $B-500;
+    height: #{fluid-clamp(14, 16)};
+  }
+}
+
+.stablez-block-unenrol-course-list.block.stablez-block {
+  margin-block: #{fluid-clamp(20, 32)} #{fluid-clamp(60, 80)} !important;
+}
+.stablez-block-my-course-list {
+  margin-block: #{fluid-clamp(20, 40)} #{fluid-clamp(20, 32)} !important;
+}
+
+.block-region:has(.stablez-block-unenrol-course-list) + #page-content {
+  display: none;
+}
+
+.stablez-block-unenrol-course-list {
+  .more-link {
+    margin-top: #{fluid-clamp(24, 60)};
+    & > a {
+      justify-content: center;
+      font-size: #{fluid-clamp(14, 16)};
+    }
+  }
+}
+
+.course-catalog-title {
+  font-size: #{fluid-clamp(16, 24)};
+  line-height: var(--lh-base);
+  margin-bottom: 1rem;
+  color: $N-900;
+  font-weight: 700;
+
+  @include mq(sm, max) {
+    margin-bottom: 1.25rem;
+    font-weight: 600;
+    line-height: var(--lh-standard);
+  }
+}
+
+//  for featured card
+.block-region .stablez-block.block:has(.about-us-sections) {
+  background: $N-0;
+}
+
+.why-moocs-section {
+  padding-block: #{fluid-clamp(32, 80)} #{fluid-clamp(24, 60)};
+
+  .why-moocs-title {
+    max-width: 475px;
+  }
+
+  .why-moocs-desc {
+    max-width: 540px;
   }
 }

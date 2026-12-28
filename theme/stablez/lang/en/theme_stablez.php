@@ -30,20 +30,22 @@ $string['configtitle'] = 'StableZ Theme Settings';
 $string['choosereadme'] = "StableZ Theme developed is a clean and modern theme.";
 $string['custom_pages'] = "Custom Pages";
 
-$string['write_down'] = '';
-$string['login'] = "Login";
 $string['allcoursecategory'] = "All course category";
+$string['write_down'] = '';
 
+// Login page or card
+$string['site_description'] = "Nepal’s Modern Mobile Learning Platform";
+$string['login'] = "Login";
+$string['signin'] = "Sign In";
+$string['login_title'] = "Learn Digital Skills Simply & Safely";
+$string['login_description'] = "A free 7-day course to use your phone and the internet with confidence. No prior technical experience needed. Join thousands of learners in Nepal.";
+$string['signup_description'] = "Join thousands of learners in Nepal. Start your free 7-day course and learn how to browse safely, pay utility bills, and use digital tools confidently.";
 $string['Create_an_account'] = 'Create an account';
 $string['forget_password'] = "Forgot password?";
 $string['login_to_your_account'] = "Login to your account";
 $string['dont_have_an_account'] = "Don’t have an account?";
+$string['already_have_an_account'] = "Already have an account?";
 
-$string['view_course'] = 'View Course';
-$string['view_all_course'] = 'View All Courses';
-
-
-$string['course_progress'] = "Course's progress";
 $string['complete'] = "complete";
 $string['enrol_now'] = "Enrol Now";
 
@@ -58,13 +60,6 @@ $string['region-below-content'] = 'Below Content';
 $string['region-admin-content'] = 'Admin Content';
 $string['admin-region-only'] = "Admin Block Region";
 $string['admin-region-only-heading'] = "Blocks added/moved here will only be seen during edit mode by admin.";
-
-// Contact Detail
-$string['contact_detail'] = 'Contact Detail';
-$string['our_location'] = "Our Location";
-$string['submit_message'] = " Submit message";
-$string['message'] = "Message";
-$string['subject'] = "Subject";
 
 // FAQ string
 $string['faq'] = 'FAQs';
@@ -153,3 +148,78 @@ $string['start_guideline'] = 'Start Guideline';
 // 
 $string['messageprovider:stablez_notification_handler'] = $string['pluginname'] . ' message';
 $string['privacy:metadata'] = 'It does not store any personal data.';
+
+// Content
+$string['lessons'] = 'Lessons';
+$string['topics'] = 'Topics';
+$string['shorttests'] = 'Short Tests';
+$string['view_course'] = 'View Course';
+$string['resume_course'] = 'Resume Course';
+$string['view_all_course'] = 'View all courses';
+$string['viewall'] = 'View All';
+$string['viewcoursedetails'] = 'View Course Details';
+$string['continue_lesson'] = 'Continue Lesson';
+$string['course_content_title'] = 'Course Syllabus';
+$string['welcome_back_head'] = 'Welcome back';
+$string['welcome_back_body'] = 'Pick up right where you left off.';
+$string['continue_title'] = 'Continue where you left off.';
+$string['title_my_enrolled_courses'] = 'Your Enrolled Courses ({$a->totalrecords})';
+$string['title_other_unerolled_courses'] = 'Recommended for You';
+$string['prev_cm'] = "Previous";
+$string['next_cm'] = "Next";
+$string['prev_question'] = "Previous Question";
+$string['next_question'] = "Next Question";
+$string['course_outline'] = "Course outline";
+$string['explore_courses'] = 'Explore Courses';
+$string['course_enrolled'] = 'Courses Enrolled';
+$string['enrolled_on'] = 'Enrolled on:';
+$string['completed_on'] = 'Completed on:';
+$string['overall_progress'] = 'Overall Progress';
+$string['course_progress'] = "Course progress";
+$string['course_in_progress'] = 'Course In Progress';
+$string['in_progress'] = 'In Progress';
+$string['course_completed'] = 'Course Completed';
+$string['certificates_earned'] = 'Certificates Earned';
+$string['certificates'] = 'Certificates';
+$string['editcontent'] = 'Edit Content';
+$string['enrolment_options'] = 'Enrollment Options';
+$string['step'] = 'STEP';
+$string['featured_courses'] = 'FEATURED COURSES';
+$string['available_courses'] = 'Available Courses';
+$string['available_courses_desc'] = 'Start with a course that sparks your curiosity.';
+
+// User login without enrolled courses
+$string['welcome_to_site_user'] = 'Welcome to {$a->sitename}, {$a->username}!';
+$string['welcome_to_site_description'] = 'You are ready to start your digital learning journey. All courses are free and designed for beginners like you.';
+$string['empty_courses_list_title'] = "You haven't enrolled in any courses yet";
+$string['empty_courses_list_description'] = "Let's find the perfect first course to start building your digital confidence.";
+
+// Quiz results.
+$string['quiz_pass_title'] = "बधाई छ!";
+$string['quiz_pass_description'] = "तपाईंले सफलतापूर्वक क्विज पूरा गर्नुभयो।";
+$string['quiz_fail_title'] = "अझै एकपटक प्रयास गर्नुहोस्";
+$string['quiz_fail_description'] = "तपाईंले आवश्यक उत्तीर्ण अंक प्राप्त गर्न सक्नुभएन अगाडि बढ्न फेरि परीक्षा दिनुहोस्।";
+$string['quiz_fail_more_description'] = "अगाडि बढ्नका लागि पुनः परीक्षा दिनुहोस् र आवश्यक उत्तीर्ण अंक प्राप्त गर्नुहोस्।";
+
+// Contact Detail
+$string['contact_detail'] = 'Contact Detail';
+$string['our_location'] = "Our Location";
+$string['submit_message'] = " Submit message";
+$string['firstname'] = "First name";
+$string['lastname'] = "Last name";
+$string['message'] = "Message";
+$string['subject'] = "Subject";
+$string['email'] = "Email";
+$string['contact_settings'] = 'Contact Settings';
+$string['contact_form_agrement'] = 'I agree that Sama Sama may use these details to respond to my inquiry.';
+$string['email_support'] = "Email support";
+$string['call_us'] = "Call us";
+
+#contact us page
+$string['contact_page_tag'] = "SEND AN INQUIRY";
+$string['contact_banner_heading'] = "Let’s talk. We’ll help you find your next step.";
+$string['contact_banner_desc'] = "Questions about a course, your account, or learning on MOOCS? Send us a message and our friendly support team will guide you";
+$string['contact_below_tag'] = "READY WHEN YOU ARE";
+$string['contact_below_heading'] = "While we’re getting back to you, keep exploring.";
+$string['contact_below_subtitle'] = "Discover simple, practical courses designed to build digital confidence.";
+

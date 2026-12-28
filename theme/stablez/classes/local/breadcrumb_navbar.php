@@ -34,14 +34,11 @@ defined('MOODLE_INTERNAL') || die;
  * @copyright   
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class breadcrumb_navbar extends \theme_boost\boostnavbar
-{
-
+class breadcrumb_navbar extends \theme_boost\boostnavbar {
     /**
      * Prepares the navigation nodes for use with boost.
      */
-    protected function prepare_nodes_for_boost(): void
-    {
+    protected function prepare_nodes_for_boost(): void {
         global $PAGE;
 
         // Remove the navbar nodes that already exist in the primary navigation menu.
@@ -104,7 +101,7 @@ class breadcrumb_navbar extends \theme_boost\boostnavbar
                 // Remove if it is a course category breadcrumb node.
                 $this->remove($item->key, \breadcrumb_navigation_node::TYPE_CATEGORY);
             }
-            
+
             $courseformat = course_get_format($this->page->course);
             $removesections = $courseformat->can_sections_be_removed_from_navigation();
             if ($removesections) {

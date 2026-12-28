@@ -160,21 +160,19 @@ function theme_stablez_get_extra_scss($theme) {
 
     // Sets the login background image.
     $loginbackgroundimageurl = $theme->setting_file_url('loginbackgroundimage', 'loginbackgroundimage');
-    $backgroundposition = '';
     $isdefaultloginimage = empty($loginbackgroundimageurl);
-    if ($isdefaultloginimage) {
-        // Use the default login background image.
-        $loginbackgroundimageurl = $theme->image_url(
-            'login_background',
-            'theme',
-        );
-        // Set the default background position to center.
-        $backgroundposition = 'background-position: center;';
-    }
-    $content .= 'body.pagelayout-login #page .login-layout-left { ';
-    $content .= "background-image: url('$loginbackgroundimageurl'); ";
-    $content .= "background-size: cover; {$backgroundposition} position: relative;";
-    $content .= ' }';
+    // if ($isdefaultloginimage) {
+    //     // Use the default login background image.
+    //     $loginbackgroundimageurl = $theme->image_url(
+    //         'login_background',
+    //         'theme',
+    //     );
+    // }
+    // $content .= 'body.pagelayout-login #page .login-layout-left { ';
+    // $content .= "background-image: url('$loginbackgroundimageurl'); ";
+    // // Center the login background image so cropping is symmetrical, for both the default and any custom image.
+    // $content .= 'background-size: cover; background-position: center;';
+    // $content .= ' }';
 
     // Add a watermark to indicate the image is AI generated, but only for the default image.
     if ($isdefaultloginimage) {
@@ -260,8 +258,8 @@ function theme_stablez_page_init(moodle_page $page) {
 
         $id = $page->subpage; // You already set this: $PAGE->set_subpage((string)$id);
 
-        if ($id == '2' || $id == '1') {
-            // $page->add_body_class('hide-fullheader');
+        if ($id == '1' || $id == '2' || $id == '3' || $id == '') {
+            $page->add_body_class('hide-fullheader');
         }
     }
 }
@@ -276,6 +274,100 @@ function theme_stablez_page_init(moodle_page $page) {
  */
 function theme_stablez_local_stablezhelpers_modify_content_view_template(array &$templatecontent, \stdClass $content, int $id) {
     if ($id == 2) {
-        $templatecontent = array_merge($templatecontent, theme_settings_service::get_instance()->contact_details_settings());
+        $manager = new \local_stablezhelpers\content\contactus_manager();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $manager->process_contact_form();
+        }
+
+        $form_template_content = $manager->export_for_form_template();
+
+        $templatecontent = array_merge($templatecontent, $form_template_content);
     }
+}
+
+
+/**
+ * Extend the signup form.
+ *
+ * Reorders the signup form fields into the layout required by the theme,
+ * then removes any section header left with no fields under it as a
+ * result of moving fields out of their original group.
+ *
+ * @param moodleform $mform The signup form being built.
+ * @return void
+ */
+function theme_stablez_extend_signup_form($mform) {
+
+    $elements = $mform->_elements;
+
+    // Desired field order for the signup form.
+    $wantedorder = [
+        'firstname',
+        'lastname',
+        'country',
+        'city',
+        'profile_field_gender',
+        'username',
+        'email',
+        'email2',
+        'password',
+        'passwordpolicyinfo',
+    ];
+
+    $ordered = [];
+    $remaining = [];
+
+    // Split elements into those we want to reposition and everything else.
+    foreach ($elements as $element) {
+        $name = $element->getName();
+        if (in_array($name, $wantedorder)) {
+            $ordered[$name] = $element;
+        } else {
+            $remaining[] = $element;
+        }
+    }
+
+    // Rebuild the element list: wanted fields first, in the desired order,
+    // followed by any remaining fields in their original order.
+    $neworder = [];
+    foreach ($wantedorder as $name) {
+        if (isset($ordered[$name])) {
+            $neworder[] = $ordered[$name];
+        }
+    }
+    foreach ($remaining as $element) {
+        $neworder[] = $element;
+    }
+
+    // Strip out any header that no longer has fields under it, i.e. a
+    // header immediately followed by another header, or by nothing.
+    $count = count($neworder);
+    $cleaned = [];
+
+    for ($i = 0; $i < $count; $i++) {
+        $element = $neworder[$i];
+
+        if ($element->getType() === 'header') {
+            $nextisheaderorend = !isset($neworder[$i + 1]) || $neworder[$i + 1]->getType() === 'header';
+            if ($nextisheaderorend) {
+                // Skip this header — nothing follows it.
+                continue;
+            }
+        }
+
+        $cleaned[] = $element;
+    }
+
+    $mform->_elements = $cleaned;
+
+    // Rebuild the element index map so Moodle can still find each
+    // element by name at its new array position.
+    $mform->_elementIndex = [];
+    foreach ($mform->_elements as $index => $element) {
+        $mform->_elementIndex[$element->getName()] = $index;
+    }
+
+    // Remove the element.
+    $mform->removeElement('country', false);
+    $mform->removeElement('city', false);
 }

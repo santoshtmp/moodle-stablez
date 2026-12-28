@@ -1,0 +1,53 @@
+.block-region .block.stablez-block:has(.ticker-bar) {
+  background: $B-700;
+  padding: 0 !important;
+}
+
+.ticker-bar {
+  --common-gap: #{fluid-clamp(8, 32)};
+
+  padding-block: #{fluid-clamp(16, 26)};
+  color: $N-0;
+  overflow: hidden;
+  display: flex;
+  gap: var(--common-gap);
+}
+
+.ticker-track-wrapper {
+  display: flex;
+  gap: var(--common-gap);
+  animation: marquee 20s linear infinite;
+
+  .ticker-item {
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 1;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: var(--common-gap);
+    &:after {
+      flex-shrink: 0;
+      --size: #{fluid-clamp(12, 14)};
+      content: "";
+      mask: url(/theme/stablez/pix/icons/ticker-icon.svg) no-repeat;
+      width: var(--size);
+      height: var(--size);
+      display: inline-flex;
+      background: $B-300;
+    }
+  }
+}
+
+.ticker-bar:hover .ticker-track-wrapper {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}

@@ -59,6 +59,7 @@ $THEME->activityheaderconfig = [
 $block_regions = [
     'side-pre',
     'at_fullheader',
+    'at_herobanner',
     'above-content',
     'below-content',
     'admin-content'

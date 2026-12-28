@@ -1,0 +1,41 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_stablez/parts/homepage/first-user-landing
+}}
+
+<div class="user-landing-no-courses login-homepage">
+
+    <div class="welcome-user">
+        <h2 class="welcome-head">{{welcome_to_site_user}}</h2>
+        <div class="welcome-body">
+            <p>{{#str}}welcome_to_site_description,theme_stablez{{/str}}</p>
+        </div>
+    </div>
+
+    <div class="empty-courses-list">
+    <div class="empty-courses-list-wrapper">
+    <div class="empty-courses-icon">
+        <img src="{{{ config.wwwroot }}}/theme/stablez/pix/icons/book-open.svg" alt="open-book-icon">
+        </div>
+        <div class="empty-courses-title">{{#str}}empty_courses_list_title,theme_stablez{{/str}}</div>
+        <div class="empty-courses-desc">{{#str}}empty_courses_list_description,theme_stablez{{/str}}</div>
+        <a href="{{courses_url}}" class="btn explore-btn btn-primary">{{#str}}explore_courses,theme_stablez{{/str}}</a>
+    </div>
+    </div>
+
+</div>

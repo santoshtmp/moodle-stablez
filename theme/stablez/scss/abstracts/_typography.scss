@@ -1,3 +1,28 @@
+@import "functions";
+
+:root {
+  --text-5xl: #{fluid-clamp(32, 56)};
+  --text-4xl: #{fluid-clamp(24, 40)};
+  --text-3xl: #{fluid-clamp(22, 32)};
+  --text-2xl: #{fluid-clamp(20, 24)};
+  --text-xl: #{fluid-clamp(18, 20)};
+  --text-lg: #{fluid-clamp(16, 18)};
+  --text-base: #{fluid-clamp(14, 16)};
+  --text-sm: #{fluid-clamp(12, 14)};
+
+  --text-32: #{fluid-clamp(24, 32)};
+
+  // line height
+  --lh-standard: 1.5;
+  --lh-base: 1.2;
+
+  //  Font Family
+  --ff-source-sans: "Source Sans Pro", sans-serif;
+  --ff-noto-sans-devanagari:
+    "Noto Sans Devanagari", "Source Sans 3", system-ui, -apple-system,
+    sans-serif;
+}
+
 @mixin gowun($size: 1rem, $weight: 400, $height: 1.1, $tracking: -0.02em) {
   font-family: "Gowun Batang", serif;
   font-size: $size;
@@ -13,10 +38,37 @@
   line-height: $height;
 }
 
+@mixin sourceSans($size: 1rem, $height: var(--lh-base), $weight: 400) {
+  font-family: var(--ff-source-sans);
+  font-size: $size;
+  font-weight: $weight;
+  line-height: $height;
+}
+
+@mixin notoSansDevanagari($size: 1rem, $height: var(--lh-base), $weight: 400) {
+  font-family: var(--ff-noto-sans-devanagari);
+  font-size: $size;
+  font-weight: $weight;
+  line-height: $height;
+}
+
 @font-face {
-  font-family: "Anton";
-  src: url('[[font:theme|Anton-Regular.ttf]]') format('truetype');
-  font-weight: 400;
+  font-family: "Source Sans Pro";
+  src:
+    url("[[font:theme|SourceSans3-VariableFont_wght.ttf]]")
+      format("truetype-variations"),
+    url("[[font:theme|SourceSans3-VariableFont_wght.ttf]]") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  src: url("[[font:theme|NotoSansDevanagari-VariableFont_wdth,wght.ttf]]")
+    format("truetype-variations");
+  font-weight: 100 900;
+  font-stretch: 62.5% 100%;
   font-style: normal;
   font-display: swap;
 }

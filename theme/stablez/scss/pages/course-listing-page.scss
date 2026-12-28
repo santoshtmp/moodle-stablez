@@ -1,0 +1,141 @@
+#page-course-index-category {
+  .breadcrumb-wrap {
+    display: none;
+  }
+
+  .content-stablez-header {
+    margin-top: #{fluid-clamp(20, 40)};
+    margin-bottom: #{fluid-clamp(20, 32)};
+
+    #inst25 {
+      padding: 0 !important;
+      border: none;
+      border-radius: 0;
+      color: $N-600;
+      background: transparent;
+      font-size: var(--text-base);
+      margin-bottom: 0 !important;
+
+      p {
+        margin-bottom: 0;
+      }
+    }
+
+    .card-text {
+      margin-top: 0 !important;
+    }
+  }
+
+  .stablez-header {
+    .main-heading-wrapper .page-context-header {
+      padding: 0;
+    }
+
+    .page-header-headings h1 {
+      color: $N-900;
+      font-size: #{fluid-clamp(24, 32)};
+    }
+  }
+
+  //    for body
+
+  .stablez-body-wrapper {
+    margin-top: 0;
+  }
+
+  .stablez-body-wrapper {
+    div[role="main"] {
+      margin-top: 0;
+    }
+
+    .stablez-course-filter-actionbar {
+      padding: 0;
+    }
+
+    .course-filter-form-wrapper {
+      flex: 1;
+
+      .mform {
+        gap: 12px;
+        margin-bottom: #{fluid-clamp(24, 32)};
+        align-items: unset !important;
+
+        @include mq(xsm, max) {
+          select,
+          .btn-course-filter-action {
+            width: 100%;
+          }
+        }
+      }
+
+      .input-group {
+        flex: 1;
+        position: relative;
+
+        .input-group-append {
+          position: absolute;
+          right: 0;
+          z-index: 5;
+          background: transparent;
+          height: 100%;
+
+          .icon {
+            margin-right: 0;
+            font-size: #{fluid-clamp(14, 16)};
+            color: $N-400;
+          }
+        }
+
+        input {
+          padding-right: 40px;
+          height: 100%;
+        }
+        .btn-submit {
+          height: 100%;
+        }
+      }
+
+      .input-group input,
+      select {
+        border: 1px solid $N-100;
+        background: $N-0;
+        border-radius: 8px;
+        padding: #{fluid-clamp(10, 12)} #{fluid-clamp(16, 20)};
+      }
+
+      select {
+        color: $N-600;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        background-image: url(/theme/stablez/pix/icons/chevron-down.svg);
+        background-repeat: no-repeat;
+        background-position: right 7px center;
+        background-size: 13px;
+      }
+
+      .btn-course-filter-reset {
+        border: 1px solid $B-500;
+        border-radius: 7px;
+        padding: 15px;
+        background: $B-50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        > svg {
+          width: #{fluid-clamp(14, 16)};
+          height: auto;
+        }
+      }
+    }
+  }
+
+  .course-catalog {
+    padding: 0 !important;
+  }
+
+  .pagination {
+    margin-top: #{fluid-clamp(20, 32)};
+  }
+}

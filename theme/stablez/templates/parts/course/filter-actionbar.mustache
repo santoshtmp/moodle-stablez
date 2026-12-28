@@ -1,0 +1,65 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_stablez/parts/course/filter-actionbar
+
+}}
+<div class="stablez-course-filter-actionbar container-fluid tertiary-navigation">
+    <div class="d-flex flex-wrap flex-sm-row">
+        <div class="course-filter-form-wrapper">
+            <form autocomplete="off" action="{{{config.wwwroot}}}/course/index.php" method="get" accept-charset="utf-8" class="mform d-flex flex-wrap align-items-center">
+                <div class="input-group">
+                    <label for="searchinput-course-filter">
+                        <span class="sr-only">{{{ searchstring }}}</span>
+                    </label>
+                    <input type="text"
+                    id="searchinput-course-filter"
+                    class="form-control"
+                    name="search"
+                    data-region="input"
+                    autocomplete="off"
+                    value="{{ searchvalue }}"
+                    >
+                    <div class="input-group-append">
+                        <button type="submit"
+                            class="btn {{^btnclass}}btn-submit{{/btnclass}} {{ btnclass }} search-icon"
+                            {{#buttonattributes}}{{ key }}="{{ value }}" {{/buttonattributes}}
+                        >
+                            {{#pix}} a/search, core {{/pix}}
+                            <span class="sr-only">{{ searchstring }}</span>
+                        </button>
+                    </div>
+
+                </div>
+                {{#categorylistexist}}
+                <select name="coursecategory">
+                    {{#categoryselectoptions}}
+                        <option value="{{id}}" {{#iscurrent}}selected{{/iscurrent}}>{{name}}</option>
+                    {{/categoryselectoptions}}
+                </select>
+                {{/categorylistexist}}
+
+
+                
+                {{#filtervalue_exist}}
+                <a href="/course" class="btn btn-course-filter-reset"> <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><g clip-path="url(#a)"><path fill="#00549A" d="M.463.056A.76.76 0 0 1 1.28.22L2.9 1.837a8 8 0 0 1 10.76.507 7.997 7.997 0 0 1 0 11.312c-3.126 3.122-8.191 3.125-11.313 0a8 8 0 0 1-1.19-1.516.752.752 0 0 1 1.284-.778 6.503 6.503 0 0 0 10.162 1.231A6.5 6.5 0 0 0 3.972 2.9l1.562 1.569a.751.751 0 0 1-.53 1.28H.75A.75.75 0 0 1 0 5V.75C0 .448.181.173.463.057M1.5 2.56v1.69h1.69z"/></g><defs><clipPath id="a"><path fill="#fff" d="M0 0h16v16H0z"/></clipPath></defs></svg></a>
+                {{/filtervalue_exist}}
+                
+            </form>
+        </div>
+
+        {{{additionaloptions}}}
+
+    </div>
+</div>

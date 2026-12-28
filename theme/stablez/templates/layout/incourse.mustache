@@ -36,17 +36,40 @@
 
     {{{ output.standard_top_of_body_html }}}
 
+    {{^is_view_page}}
     {{> theme_stablez/header-navbar }}
     {{> theme_stablez/parts/courseindex}}
     {{> theme_stablez/parts/hasblocks}}
-    
+    {{/is_view_page}}
+
     <div id="page" data-region="mainpage" data-usertour="scroller" class="drawers {{#courseindexopen}}show-drawer-left{{/courseindexopen}} {{#blockdraweropen}}show-drawer-right{{/blockdraweropen}} drag-container">
         <div id="topofscroll" class="stablez-drawers-page">
             <div class="drawer-toggles d-flex">
                 {{> theme_stablez/parts/courseindex-toggle}}
                 {{> theme_stablez/parts/hasblocks-toggle}} 
             </div>
+            {{^is_view_page}}
             {{{ output.full_header }}}
+            {{/is_view_page}}
+
+            {{#is_view_page}}
+            <header
+                    id="page-header"
+                    class="stablez-incourse-header content-stablez-header px-3"
+                >
+                    <div class="container">
+                        <div class="d-flex flex-wrap main-heading align-items-center justify-content-between gap-2">
+                            <div class="page-header-headings section-name">
+                                <h1>{{{section_name}}}</h1>
+                            </div>
+                            <div class="exit-button">
+                                <a href="{{courseurl}}" class="btn btn-exit">Exit</a>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+            {{/is_view_page}}
+
             <div class="stablez-body-wrapper">
                 {{#secondarymoremenu}}
                     <div class="px-3">
@@ -57,6 +80,14 @@
                 {{/secondarymoremenu}}
                 
                 {{> theme_stablez/parts/page-content}} 
+
+                {{#is_view_page}}
+                 <div class="course-navigation-wrap px-3">
+                    {{{ stablez_course_activity_navigation }}}
+                </div>
+                {{{ stablez_course_index }}}
+                {{/is_view_page}}
+
             </div>
         </div>
         {{> theme_stablez/footer }}

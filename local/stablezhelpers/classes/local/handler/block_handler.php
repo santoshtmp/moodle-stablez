@@ -15,9 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Course link handler for local_stablezhelpers plugin.
- *
- * Provides functionality for managing course enrollment links.
+ * block handler for local_stablezhelpers plugin.
  *
  * @package    local_stablezhelpers
  * @copyright  2026 https://santoshmagar.com.np/
@@ -33,8 +31,14 @@ defined('MOODLE_INTERNAL') || die();
 use core\output\html_writer;
 use core\output\theme_config;
 use local_stablezhelpers\content\contactus_manager;
+use local_stablezhelpers\content\page_manager;
+use local_stablezhelpers\datarepository\content_datarepository;
+use local_stablezhelpers\datarepository\usermeta_datarepository;
 use local_stablezhelpers\local\service\course_service;
+use local_stablezhelpers\local\service\enrol_services;
 use local_stablezhelpers\local\stablezhelpers;
+use mod_customcert\my_certificates_table;
+use mod_customcert\service\certificate_repository;
 use theme_stablez\local\service\theme_settings_service;
 
 defined('MOODLE_INTERNAL') || die();
@@ -88,15 +92,21 @@ class block_handler {
         $block_types = [
             'progress_bar' => 'Progress Bar Block',
             'enrol_btn' => 'Enroll Button Block',
+            'resume_course_btn' => 'Resume Course Button',
             'course_info' => 'Course Information Block',
-            'course_list' => "Courses List Block",
-            'contact_us' => "Contact Us",
-            'start_guideline' => "Start Guideline",
+            'course_list' => "Available Courses Block",
+            'my_course_list' => "My Enrolled Courses Block",
+            'unenrol_course_list' => "Other Unenrolled Courses Block",
+            'my_learning_dashboard' => "My Learning Dashboard",
+            'contact_us' => "Contact Us Block",
+            'start_guideline' => "Start Guideline Block",
             'title_only' => "Title Only",
-            'gallery' => 'Gallery',
+            'gallery' => 'Gallery Block',
+            'static_template_path' => 'Custom Static Template Path',
+            'content_type_block' => 'Content Type Block',
         ];
         // array_multisort(array_column($block_types, 'name'), SORT_ASC, $block_types);;
-        ksort($block_types);
+        // ksort($block_types);
         return $block_types;
     }
     /**
@@ -198,7 +208,7 @@ class block_handler {
      * get_block_stablez_content
      */
     public function get_block_stablez_content() {
-        $method_name = $this->block_type . "_block_content";
+        $method_name = "block_content_" . $this->block_type;
         if (method_exists($this, $method_name)) {
             return $this->$method_name();
         }
@@ -218,14 +228,14 @@ class block_handler {
     /**
      * title_only
      */
-    protected function title_only_block_content() {
+    protected function block_content_title_only() {
         return ' ';
     }
 
     /**
      * gallery block 
      */
-    protected function gallery_block_content() {
+    protected function block_content_gallery() {
         global $OUTPUT;
         $template_content = [];
         $template_content['block_stablez_id'] = $this->block_settings->block_stablez_id;
@@ -260,46 +270,58 @@ class block_handler {
         }
 
 
-        return $OUTPUT->render_from_template("theme_stablez/blocks/gallery", $template_content);
+        return $OUTPUT->render_from_template("block_stablezblocks/gallery", $template_content);
     }
 
     /**
      * enrol_btn
      */
-    protected function enrol_btn_block_content() {
+    protected function block_content_enrol_btn() {
         global $OUTPUT, $USER, $COURSE;
         $template_content = [];
         $template_content['block_stablez_id'] = $this->block_settings->block_stablez_id;
         $template_content['is_enrolled'] = is_enrolled($this->context, $USER);
         if (!$template_content['is_enrolled']) {
-            $enrolinstances = enrol_get_instances((int)$COURSE->id, true);
-            foreach ($enrolinstances as $key => $courseenrolinstance) {
-                if (!in_array($courseenrolinstance->enrol, ['manual', 'guest'])) {
-                    $template_content['enrol_url'] = stablezhelpers::get_moodle_url('/enrol/index.php', ['id' => $COURSE->id], true);
-                    break;
-                }
+            $template_content['enrol_url'] = \local_stablezhelpers\local\service\enrol_services::get_enrol_url($COURSE, $USER);
+        }
+
+        return $OUTPUT->render_from_template("block_stablezblocks/enrol_btn", $template_content);
+    }
+
+    /**
+     * resume_course_btn
+     */
+    protected function block_content_resume_course_btn() {
+        global $OUTPUT, $USER, $COURSE;
+        $template_content = [];
+        $template_content['block_stablez_id'] = $this->block_settings->block_stablez_id;
+        $template_content['is_enrolled'] = is_enrolled($this->context, $USER);
+        if (!$template_content['is_enrolled']) {
+            $resume_course = course_service::get_resume_course($COURSE, $USER);
+            if ($resume_course && isset($resume_course['resume_course_url'])) {
+                $template_content['resume_course_url'] = $resume_course['resume_course_url'];
             }
         }
 
-        return $OUTPUT->render_from_template("theme_stablez/blocks/enrol_btn", $template_content);
+        return $OUTPUT->render_from_template("block_stablezblocks/resume_course_btn", $template_content);
     }
 
     /**
      * progress_bar
      */
-    protected function progress_bar_block_content() {
+    protected function block_content_progress_bar() {
         global $OUTPUT, $USER, $COURSE;
         $template_content = [];
         $template_content['block_stablez_id'] = $this->block_settings->block_stablez_id;
         $template_content['is_enrolled'] = is_enrolled($this->context, $USER);
         $template_content['course_percentage'] = course_service::get_course_completion_progress($COURSE, $USER->id);
-        return $OUTPUT->render_from_template("theme_stablez/blocks/progress-bar", $template_content);
+        return $OUTPUT->render_from_template("block_stablezblocks/progress-bar", $template_content);
     }
 
     /**
      * contact_us
      */
-    protected function contact_us_block_content() {
+    protected function block_content_contact_us() {
         global $OUTPUT;
 
         $manager = new \local_stablezhelpers\content\contactus_manager();
@@ -312,87 +334,21 @@ class block_handler {
         $template_content['title'] = format_string($this->block_settings->title);
 
         return $OUTPUT->render_from_template(
-            'theme_stablez/blocks/contact-us',
+            'block_stablezblocks/contact-us',
             $template_content
         );
     }
 
     /**
-     * 
-     */
-    public static function contact_us_form_to_be_deleted() {
-        global $PAGE, $CFG, $SITE;
-        $contactus_content = theme_settings_service::get_instance()->contact_details_settings();
-        // check if the message is send or not
-        $send_email = optional_param('send_email', 0, PARAM_INT);
-        $sesskey = optional_param('sesskey', '', PARAM_RAW);
-        if ($_POST && $send_email && $sesskey) {
-            if ($sesskey == sesskey()) {
-                $sendto_email = ($contactus_content['contact_form_recipient_email']) ?: $CFG->supportemail;
-                $sendto_name = ($contactus_content['contact_form_recipient_name']) ?: $CFG->supportname;
-                $form_name = optional_param('name', '', PARAM_TEXT);
-                $form_email = optional_param('email', '', PARAM_TEXT);
-                $form_subject = optional_param('subject', '', PARAM_TEXT);
-                $form_message = optional_param('message', '', PARAM_TEXT);
-                if ($form_name && $form_email && $form_message) {
-                    $msg_subject =  $SITE->shortname  . " : Contact Us Message";
-                    // 
-                    $htmlmessage = "";
-                    $htmlmessage .= html_writer::start_tag('div');
-                    $htmlmessage .= html_writer::tag(
-                        'p',
-                        "Contact us form content :: "
-                    );
-                    $htmlmessage .= html_writer::tag(
-                        'p',
-                        html_writer::tag('strong', 'Name : ') . $form_name
-                    );
-                    $htmlmessage .= html_writer::tag(
-                        'p',
-                        html_writer::tag('strong', 'Email : ') . $form_email
-                    );
-                    $htmlmessage .= html_writer::tag(
-                        'p',
-                        html_writer::tag('strong', 'Subject : ') . $form_subject
-                    );
-                    $htmlmessage .= html_writer::tag(
-                        'p',
-                        html_writer::tag('strong', 'Message : ') . $form_message
-                    );
-                    $htmlmessage .= html_writer::end_tag('div');
-                    // 
-                    $response_msg_send = notify_handler::send_email(
-                        $sendto_email,
-                        $sendto_name,
-                        $msg_subject,
-                        $htmlmessage
-                    );
-                    if ($response_msg_send) {
-                        $redirect_msg = "Your message is send sucessfully. We will Get in touch with you shorthly";
-                    } else {
-                        $redirect_msg = "Email configuration is not completed or Something went wrong !";
-                    }
-                } else {
-                    $redirect_msg = "Required data is missing.";
-                }
-            } else {
-                $redirect_msg = "Session time out.";
-            }
-            redirect($PAGE->url->out(), $redirect_msg);
-        }
-        $contactus_content['form_action'] = $PAGE->url->out();
-        return $contactus_content;
-    }
-
-    /**
      * course_list
      */
-    protected function course_list_block_content() {
+    protected function block_content_course_list() {
         global $OUTPUT;
 
         $course_list = '';
-        $course_list_order = isset($this->block_settings->course_list_order) ? explode(',', $this->block_settings->course_list_order) : '';
-        if ($course_list_order) {
+        $course_list_order = isset($this->block_settings->course_list_order) ? $this->block_settings->course_list_order : '';
+        $course_list_order = !empty($course_list_order) ? explode(',', $this->block_settings->course_list_order) : '';
+        if (!empty($course_list_order)) {
             $course_list = [];
             foreach ($course_list_order as $key => $course_id) {
                 $course_list[] = course_service::course_card_info($course_id, true);
@@ -400,14 +356,129 @@ class block_handler {
         }
         $template_content = [];
         $template_content['block_stablez_id'] = $this->block_settings->block_stablez_id;
+        $template_content['block_type'] = $this->block_type;
         $template_content['courses'] = $course_list;
-        return $OUTPUT->render_from_template("theme_stablez/blocks/course_list", $template_content);
+        $template_content['title'] = '';
+        return $OUTPUT->render_from_template("block_stablezblocks/course_list", $template_content);
+    }
+
+    /**
+     * My Enrolled Courses List
+     */
+    protected function block_content_my_course_list() {
+        global $OUTPUT, $USER;
+        $perpage = 3;
+        $filterparam = [
+            'perpage' => $perpage,
+            'addcustomfields' => true,
+            'sortby' => 'enrolldate',
+            'sortdir' => SORT_DESC,
+            'addresumecourse' => true,
+        ];
+        $enrolled_courses = enrol_services::get_enrol_courses($USER->id, $filterparam);
+        $totalrecords = $enrolled_courses['meta']['totalrecords'] ?? '';
+
+        $template_content = [];
+        $template_content['block_stablez_id'] = $this->block_settings->block_stablez_id;
+        $template_content['block_type'] = $this->block_type;
+        $template_content['courses'] = $enrolled_courses['data'] ?? [];
+        $template_content['title'] = get_string('title_my_enrolled_courses', 'theme_stablez', (object)['totalrecords' => $totalrecords]);
+        $template_content['totalrecords'] = $totalrecords;
+        $template_content['is_next_page'] = ((int)$template_content['totalrecords'] > $perpage) ? true : false;
+        if (empty($template_content['courses'])) {
+            return '';
+        }
+        return $OUTPUT->render_from_template("block_stablezblocks/course_list", $template_content);
+    }
+
+    /**
+     * Other Unenrolled Courses List
+     */
+    protected function block_content_unenrol_course_list() {
+        global $OUTPUT, $USER;
+        $perpage = 3;
+        $filterparam = [
+            'perpage' => $perpage,
+            'addcustomfields' => true,
+            'sortby' => 'timemodified',
+            'sortdir' => SORT_DESC,
+        ];
+        $enrolled_courses = enrol_services::get_unenrol_courses($USER->id, $filterparam);
+        $totalrecords = $enrolled_courses['meta']['totalrecords'] ?? '';
+
+        $template_content = [];
+        $template_content['block_stablez_id'] = $this->block_settings->block_stablez_id;
+        $template_content['block_type'] = $this->block_type;
+        $template_content['courses'] = $enrolled_courses['data'] ?? [];
+        $template_content['title'] = get_string('title_other_unerolled_courses', 'theme_stablez', (object)['totalrecords' => $totalrecords]);
+        $template_content['totalrecords'] = $totalrecords;
+        $template_content['is_next_page'] = ((int)$template_content['totalrecords'] > $perpage) ? true : false;
+        if (empty($template_content['courses'])) {
+            return '';
+        }
+        return $OUTPUT->render_from_template("block_stablezblocks/course_list", $template_content);
+    }
+
+    /**
+     * Other Unenrolled Courses List
+     */
+    protected function block_content_my_learning_dashboard() {
+        global $OUTPUT, $USER, $PAGE;
+        // courses data
+        $enrolcourses = enrol_get_users_courses($USER->id, true);
+        $completedcourses = enrol_services::get_enrol_courses(
+            $USER->id,
+            [
+                'completionstatus' => 'completed',
+                'addresumecourse' => true,
+            ]
+        );
+        $notcompletedcourses = enrol_services::get_enrol_courses(
+            $USER->id,
+            [
+                'completionstatus' => 'notcompleted',
+                'adduserenrolments' => true,
+                'addresumecourse' => true,
+            ]
+        );
+        // Certificate data
+        $pageurl = $PAGE->url;
+        $pageurl->param('userid', $USER->id);
+        $pageurl->param('tab', 'certificates');
+        $download = optional_param('download', null, PARAM_ALPHA);
+        $perpage = optional_param('perpage', 20, PARAM_INT);
+        $table = new my_certificates_table($USER->id, $download);
+        $table->define_baseurl($pageurl);
+        if ($table->is_downloading()) {
+            $table->download();
+            exit();
+        }
+        ob_start();
+        $table->out($perpage, false);
+        $certificatesearned = ob_get_clean();
+        $certrepo = new certificate_repository();
+        $countcertificatesearned = $certrepo->get_number_of_certificates_for_user($USER->id);
+
+        // Template content
+        $template_content = [];
+        $template_content['block_stablez_id'] = $this->block_settings->block_stablez_id;
+        $template_content['block_type'] = $this->block_type;
+        $template_content['user'] = $USER;
+        $template_content['countenrollcourses'] = count($enrolcourses);
+        $template_content['countcompletedcourses'] =  count($completedcourses['data'] ?? []);
+        $template_content['countnotcompletedcourses'] =  count($notcompletedcourses['data'] ?? []);
+        $template_content['countcertificatesearned'] = $countcertificatesearned;
+        $template_content['certificatesearned'] = $certificatesearned;
+        $template_content['completedcourses'] = $completedcourses['data'] ?? [];
+        $template_content['notcompletedcourses'] = $notcompletedcourses['data'] ?? [];
+
+        return $OUTPUT->render_from_template("block_stablezblocks/my_learning_dashboard", $template_content);
     }
 
     /**
      * course_info
      */
-    protected function course_info_block_content() {
+    protected function block_content_course_info() {
         global $OUTPUT, $COURSE, $DB;
 
         $course_id = empty($this->block_settings->course_list) ? $COURSE->id : end($this->block_settings->course_list);
@@ -481,12 +552,12 @@ class block_handler {
 
         $course_informations = '';
         foreach ($course_fields_value as $key => $fields_value) {
-            $course_info =  $OUTPUT->render_from_template("theme_stablez/blocks/course_info", $fields_value);
+            $course_info =  $OUTPUT->render_from_template("block_stablezblocks/course_info", $fields_value);
             if (!$course_info) {
                 $otherField = [
                     'otherfield' => reset($fields_value)
                 ];
-                $course_info =  $OUTPUT->render_from_template("theme_stablez/blocks/course_info", $otherField);
+                $course_info =  $OUTPUT->render_from_template("block_stablezblocks/course_info", $otherField);
             }
             $course_informations .= $course_info;
         }
@@ -497,13 +568,130 @@ class block_handler {
         // $template_content['course_fields'] = $course_fields_value;
         $template_content['course_informations'] = $course_informations;
 
-        return $OUTPUT->render_from_template("theme_stablez/blocks/course_informations", $template_content);
+        return $OUTPUT->render_from_template("block_stablezblocks/course_informations", $template_content);
+    }
+
+    /**
+     * static_template_path
+     */
+    protected function block_content_static_template_path() {
+        global $OUTPUT;
+        // Check if the template really exists
+        $templatename = $this->block_settings->static_template_path;
+        if (!stablezhelpers::template_exists($templatename)) {
+            return "Unknown template path";
+        }
+
+        $template_content = [];
+        return $OUTPUT->render_from_template($templatename, $template_content);
+    }
+
+    /**
+     * content_type_block
+     */
+    protected function block_content_content_type_block() {
+        global $OUTPUT, $PAGE;
+        // Check if the template really exists
+        $content_type_block_id = (int) $this->block_settings->content_type_block;
+        $content = content_datarepository::get_by_id($content_type_block_id, false);
+        if (empty($content)) {
+            return "Cannot find the content block with id: " . $content_type_block_id;
+        }
+
+        $ctabuttons = content_datarepository::get_meta_value($content->id, content_datarepository::CTA_META_KEY);
+        if (!empty($ctabuttons)) {
+            $content->isctabuttons = true;
+            $ctabuttons = json_decode($ctabuttons);
+            foreach ($ctabuttons as $key => &$value) {
+                if (!empty($value->label)) {
+                    $value->label = format_string($value->label);
+                }
+            }
+
+            $content->ctabuttons = $ctabuttons;
+        }
+
+        $repeateditems = content_datarepository::get_meta_value($content->id, content_datarepository::BLOCK_REPEATED_ITEM_META_KEY);
+        if (!empty($repeateditems)) {
+            $content->isrepeateditems = true;
+            $repeateditems = json_decode($repeateditems);
+
+            $context = \context_system::instance();
+            $fs = get_file_storage();
+
+            foreach ($repeateditems as $key => &$value) {
+                if (!empty($value->title)) {
+                    $value->title = format_string($value->title);
+                }
+                if (!empty($value->subtitle)) {
+                    $value->subtitle = format_string($value->subtitle);
+                }
+                if (!empty($value->desc)) {
+                    $value->desc = format_text($value->desc);
+                }
+                // imageitemid
+                if ($value->imageitemid) {
+                    $value->imageurl = '';
+
+                    if (!empty($value->imageitemid)) {
+                        $files = $fs->get_area_files(
+                            $context->id,
+                            'local_stablezhelpers',
+                            'contentitemimage',
+                            $value->imageitemid,
+                            'filename',
+                            false // Exclude directories.
+                        );
+
+                        if ($files) {
+                            $file = reset($files);
+
+                            $value->imageurl = \moodle_url::make_pluginfile_url(
+                                $file->get_contextid(),
+                                $file->get_component(),
+                                $file->get_filearea(),
+                                $file->get_itemid(),
+                                $file->get_filepath(),
+                                $file->get_filename()
+                            )->out(false);
+                        }
+                    }
+                }
+            }
+            $content->repeateditems = $repeateditems;
+        }
+
+        $tag_lists = content_datarepository::get_meta_value(
+            $content->id,
+            content_datarepository::BLOCK_TAG_LISTS_META_KEY
+        );
+        $content->is_tag_lists = !empty($tag_lists);
+        if (!empty($tag_lists)) {
+            $tags = stablezhelpers::get_tag_line_list($tag_lists);
+            $content->tag_lists = $tags;
+        }
+
+        $templatename = 'local_stablezhelpers/block/view_id_' . $content->id;
+        if (!stablezhelpers::template_exists($templatename)) {
+            $templatename = 'local_stablezhelpers/block/view'; // fallback default
+        }
+
+        $editcontenturl = page_manager::get_action_page_url($content->id, $content->contenttype);
+        $editcontenturl->param('returnurl', $PAGE->url->out(false));
+
+        $template_content = [];
+        $template_content['block_stablez_id'] = $this->block_settings->block_stablez_id;
+        $template_content['content'] = $content;
+        $template_content['edit_url'] = $editcontenturl->out(false);
+        $template_content['is_edit_mode'] = $PAGE->user_is_editing();
+
+        return $OUTPUT->render_from_template($templatename, $template_content);
     }
 
     /**
      * course_rating
      */
-    protected function course_rating_block_content() {
+    protected function block_content_course_rating() {
         // global $OUTPUT, $PAGE;
         // $courserating = optional_param('courserating', 0, PARAM_INT);
         // if ($courserating == '1') {
@@ -523,45 +711,45 @@ class block_handler {
         // $template_content = [];
         // $template_content['rating_action'] = (new \moodle_url($get_path, $params))->out(false);
         // $template_content['block_stablez_id'] = $this->block_settings->block_stablez_id;
-        // return $OUTPUT->render_from_template("theme_stablez/blocks/course_rating", $template_content);
+        // return $OUTPUT->render_from_template("block_stablezblocks/course_rating", $template_content);
     }
 
 
     /**
      * faqs 
      */
-    protected function faqs_block_content() {
+    protected function block_content_faqs() {
         global $OUTPUT;
         $template_content = [];
         // $template_content['block_stablez_id'] = $this->block_settings->block_stablez_id;
         // $template_content['title'] = $this->block_settings->title;
         // $template_content['faq_datas'] = faqs_handler::get_faqs_question_data_in_array(-1);
-        // return $OUTPUT->render_from_template("theme_stablez/blocks/faqs", $template_content);
+        // return $OUTPUT->render_from_template("block_stablezblocks/faqs", $template_content);
     }
 
 
     /**
      * testimonial 
      */
-    protected function testimonial_block_content() {
+    protected function block_content_testimonial() {
         global $OUTPUT;
         // $template_content = [];
         // $template_content['block_stablez_id'] = $this->block_settings->block_stablez_id;
         // $template_content['title'] = $this->block_settings->title;
         // $template_content['testimonial_datas'] = testimonial_handler::get_data_in_array(-1);
-        // return $OUTPUT->render_from_template("theme_stablez/blocks/testimonial", $template_content);
+        // return $OUTPUT->render_from_template("block_stablezblocks/testimonial", $template_content);
     }
 
     /**
      * start_guideline
      */
-    protected function start_guideline_block_content() {
+    protected function block_content_start_guideline() {
         global $OUTPUT;
         $template_content = [];
         $template_content['block_stablez_id'] = $this->block_settings->block_stablez_id;
         $template_content['title'] = $this->block_settings->title;
         $template_content = array_merge($template_content, theme_settings_service::get_instance()->start_guideline_settings());
-        return $OUTPUT->render_from_template("theme_stablez/blocks/start-guideline", $template_content);
+        return $OUTPUT->render_from_template("block_stablezblocks/start-guideline", $template_content);
     }
 
     /**

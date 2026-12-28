@@ -40,6 +40,11 @@ $callbacks = [
         'priority' => 0,
     ],
     [
+        'hook' => \core_course\hook\after_form_definition::class,
+        'callback' => [theme_stablez\hooks\hook_callbacks::class, 'after_form_definition_core_course'],
+        'priority' => 0,
+    ],
+    [
         'hook' => core\hook\after_config::class,
         'callback' => [theme_stablez\hooks\hook_callbacks::class, 'after_config'],
         'priority' => 0,
